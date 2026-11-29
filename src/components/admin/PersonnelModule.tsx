@@ -106,6 +106,7 @@ export function PersonnelModule({ t, team, jobRoles, departments, courses, onRef
     return departments.find((d) => d.id === role.department_id)?.name ?? '';
   };
   const getRoleName = (roleId: string | null) => {
+    if (!roleId) return '';
     const role = jobRoles.find((r) => r.id === roleId);
     return role?.name ?? '';
   };
@@ -197,7 +198,7 @@ export function PersonnelModule({ t, team, jobRoles, departments, courses, onRef
         <SelectionModal
           eyebrow={t.reportPersonnel}
           title="Seleccionar trabajador"
-          options={team.filter((m) => m.role === 'employee').map((m) => ({ value: m.id, label: m.full_name, hint: getRoleName(m.job_role_id) }))}
+          options={team.filter((m) => m.role === 'employee').map((m) => ({ value: m.id, label: m.full_name, hint: getRoleName(m.job_role_id ?? '') }))}
           selectedValue=""
           searchPlaceholder="Buscar trabajador"
           onSelect={(value) => { setReportPicker(null); exportHistoryReport(value); }}
@@ -409,9 +410,12 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
 
   return (
     <div className="section-card">
-      <div className="section-title">
-        <div><h2>{t.personnelTabs.employees}</h2><p className="muted">{team.length} de {totalCount} {t.teamMembers.toLowerCase()}</p></div>
-        <button className="primary-button" style={{ minHeight: 40, padding: '10px 14px', fontSize: 11 }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newUser}</button>
+      <div className="personnel-toolbar" style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 1fr) 220px auto', alignItems: 'end', gap: 16, marginBottom: 18 }}>
+        <div className="personnel-toolbar-title"><h2>{t.personnelTabs.employees}</h2><p className="muted">{team.length} de {totalCount} {t.teamMembers.toLowerCase()}</p></div>
+        <div className="personnel-toolbar-filter">
+          <FilterSelect label={t.statusFilter} value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | 'active' | 'inactive')} placeholder="" options={[{ value: 'all', label: t.allStatusesFilter }, { value: 'active', label: t.active }, { value: 'inactive', label: t.inactive }]} />
+        </div>
+        <button className="primary-button personnel-toolbar-action" style={{ alignSelf: 'end', whiteSpace: 'nowrap' }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newUser}</button>
       </div>
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={resetForm}><X size={19} /></button>
@@ -469,7 +473,7 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
         <button className="modal-close" onClick={() => setChangeRoleUser(null)}><X size={19} /></button>
         <div className="modal-body">
           <h2>{t.changeRole}</h2>
-          <p className="muted">{changeRoleUser.full_name} → {getJobRoleName(changeRoleUser.job_role_id)}</p>
+          <p className="muted">{changeRoleUser.full_name} → {getJobRoleName(changeRoleUser.job_role_id ?? '')}</p>
           <div className="modal-form-grid" style={{ marginTop: 10 }}>
             <div className="field-group field-group-full"><label>{t.jobRole}</label>
               <select className={`auth-input${roleChangeError ? ' invalid' : ''}`} value={newRoleId} onChange={(e) => { setNewRoleId(e.target.value); validation.touch('changeRole'); }} onBlur={() => validation.touch('changeRole')} aria-invalid={Boolean(roleChangeError)} aria-describedby={roleChangeError ? 'change-role-error' : undefined}>
@@ -596,27 +600,23 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
         </div>
       </div></div>, document.body)}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-        <div style={{ minWidth: 220 }}>
-          <FilterSelect label={t.statusFilter} value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | 'active' | 'inactive')} placeholder="" options={[{ value: 'all', label: t.allStatusesFilter }, { value: 'active', label: t.active }, { value: 'inactive', label: t.inactive }]} />
-        </div>
-      </div>
       {visibleTeam.length === 0 ? <div className="empty-state"><Users size={30} /><h3>{t.noTeam}</h3></div> :
-      <PaginatedList items={visibleTeam}>{(pageTeam) => <div className="team-table">{pageTeam.map((m) => (
-        <div key={m.id} className="admin-team-row" onClick={() => setSelectedEmployee(m)} style={{ cursor: 'pointer' }}>
-          <div className="avatar avatar-small">{m.full_name.slice(0, 2).toUpperCase()}</div>
-          <div>
-            <strong>{m.full_name}</strong>
-            <small>{getJobRoleName(m.job_role_id)}{getDeptName(m.job_role_id) ? ` · ${getDeptName(m.job_role_id)}` : ''}</small>
+      <PaginatedList items={visibleTeam}>{(pageTeam) => <div className="team-table">
+        {pageTeam.map((m) => (
+          <div key={m.id} className="admin-team-row" onClick={() => setSelectedEmployee(m)} style={{ cursor: 'pointer' }}>
+            <div className="avatar avatar-small">{m.full_name.slice(0, 2).toUpperCase()}</div>
+            <div>
+              <strong>{m.full_name}</strong>
+              <small>{getJobRoleName(m.job_role_id)}{getDeptName(m.job_role_id) ? ` · ${getDeptName(m.job_role_id)}` : ''}</small>
+            </div>
+            <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
+            <div className="admin-course-actions" onClick={(e) => e.stopPropagation()}>
+              <button className="icon-button" onClick={() => setSelectedEmployee(m)} title="Ver resumen"><Users size={16} /></button>
+              <button className="icon-button" onClick={() => startEdit(m)} title={t.editUser}><Settings size={16} /></button>
+              <button className="icon-button" onClick={() => setChangeRoleUser(m)} title={t.changeRole}><Briefcase size={16} /></button>
+              <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
+            </div>
           </div>
-          <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
-          <div className="admin-course-actions" onClick={(e) => e.stopPropagation()}>
-            <button className="icon-button" onClick={() => setSelectedEmployee(m)} title="Ver resumen"><Users size={16} /></button>
-            <button className="icon-button" onClick={() => startEdit(m)} title={t.editUser}><Settings size={16} /></button>
-            <button className="icon-button" onClick={() => setChangeRoleUser(m)} title={t.changeRole}><Briefcase size={16} /></button>
-            <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
-          </div>
-        </div>
       ))}</div>}</PaginatedList>}
     </div>
   );
@@ -723,9 +723,12 @@ function AdminsTab({ t, team, totalCount, onRefresh }: {
 
   return (
     <div className="section-card">
-      <div className="section-title">
-        <div><h2>{t.personnelTabs.admins}</h2><p className="muted">{team.length} de {totalCount} {t.adminsLower}</p></div>
-        <button className="primary-button" style={{ minHeight: 40, padding: '10px 14px', fontSize: 11 }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newAdmin}</button>
+      <div className="personnel-toolbar" style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 1fr) 220px auto', alignItems: 'end', gap: 16, marginBottom: 18 }}>
+        <div className="personnel-toolbar-title"><h2>{t.personnelTabs.admins}</h2><p className="muted">{team.length} de {totalCount} {t.adminsLower}</p></div>
+        <div className="personnel-toolbar-filter">
+          <FilterSelect label={t.statusFilter} value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | 'active' | 'inactive')} placeholder="" options={[{ value: 'all', label: t.allStatusesFilter }, { value: 'active', label: t.active }, { value: 'inactive', label: t.inactive }]} />
+        </div>
+        <button className="primary-button personnel-toolbar-action" style={{ alignSelf: 'end', whiteSpace: 'nowrap' }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newAdmin}</button>
       </div>
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={resetForm}><X size={19} /></button>
@@ -766,26 +769,22 @@ function AdminsTab({ t, team, totalCount, onRefresh }: {
         <button className="primary-button exit-confirm" disabled={deleting} onClick={async () => { setDeleting(true); const { error: statusError } = await setUserStatus(disableConfirm.id, false); setDeleting(false); if (statusError) { toast(statusError, 'error'); return; } setDisableConfirm(null); toast(t.userDisabled, 'success'); onRefresh(); }}>{deleting ? t.loading : t.disableUser}</button></div>
       </div></div>, document.body)}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-        <div style={{ minWidth: 220 }}>
-          <FilterSelect label={t.statusFilter} value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | 'active' | 'inactive')} placeholder="" options={[{ value: 'all', label: t.allStatusesFilter }, { value: 'active', label: t.active }, { value: 'inactive', label: t.inactive }]} />
-        </div>
-      </div>
       {visibleTeam.length === 0 ? <div className="empty-state"><Settings size={30} /><h3>{t.noAdmins}</h3></div> :
-      <PaginatedList items={visibleTeam}>{(pageTeam) => <div className="team-table">{pageTeam.map((m) => (
-        <div key={m.id} className="admin-team-row">
-          <div className="avatar avatar-small">{m.full_name.slice(0, 2).toUpperCase()}</div>
-          <div>
-            <strong>{m.full_name}</strong>
-            <small>{m.email}</small>
+      <PaginatedList items={visibleTeam}>{(pageTeam) => <div className="team-table">
+        {pageTeam.map((m) => (
+          <div key={m.id} className="admin-team-row">
+            <div className="avatar avatar-small">{m.full_name.slice(0, 2).toUpperCase()}</div>
+            <div>
+              <strong>{m.full_name}</strong>
+              <small>{m.email}</small>
+            </div>
+            <span className="team-role-badge admin">{t.admin}</span>
+            <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
+            <div className="admin-course-actions">
+              <button className="icon-button" onClick={() => startEdit(m)} title={t.editAdmin}><Settings size={16} /></button>
+              <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
+            </div>
           </div>
-          <span className="team-role-badge admin">{t.admin}</span>
-          <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
-          <div className="admin-course-actions">
-            <button className="icon-button" onClick={() => startEdit(m)} title={t.editAdmin}><Settings size={16} /></button>
-            <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
-          </div>
-        </div>
       ))}</div>}</PaginatedList>}
     </div>
   );
@@ -999,7 +998,8 @@ function HistoryTab({ t, team, jobRoles, departments }: {
     fetchUserJobRoleHistory(selectedUserId).then((data) => { setHistory(data); setLoading(false); });
   }, [selectedUserId]);
 
-  const getRoleName = (id: string) => {
+  const getRoleName = (id: string | null) => {
+    if (!id) return '';
     const role = jobRoles.find((r) => r.id === id);
     if (!role) return '';
     const dept = departments.find((d) => d.id === role.department_id)?.name;
@@ -1022,7 +1022,7 @@ function HistoryTab({ t, team, jobRoles, departments }: {
         <SelectionModal
           eyebrow={t.history}
           title="Seleccionar trabajador"
-          options={team.filter((m) => m.role === 'employee').map((m) => ({ value: m.id, label: m.full_name, hint: getRoleName(m.job_role_id || '') }))}
+          options={team.filter((m) => m.role === 'employee').map((m) => ({ value: m.id, label: m.full_name, hint: getRoleName(m.job_role_id) }))}
           selectedValue={selectedUserId}
           searchPlaceholder="Buscar trabajador"
           onSelect={(value) => { setSelectedUserId(value); setUserPickerOpen(false); }}

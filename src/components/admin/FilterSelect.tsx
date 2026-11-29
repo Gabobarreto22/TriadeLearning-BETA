@@ -9,7 +9,7 @@ export function FilterSelect({ label, value, onChange, placeholder, options }: {
     <div className="field-group">
       <label>{label}</label>
       <select className="auth-input" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{placeholder}</option>
+        {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
