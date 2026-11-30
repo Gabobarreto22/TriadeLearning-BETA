@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil, Presentation } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil, Presentation, Clock } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -612,13 +612,13 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
     }
   };
 
-  const typeIcon = (tp: string) => tp === 'video' ? <Video size={14} /> : tp === 'image' ? <ImageIcon size={14} /> : tp === 'pdf' ? <FileText size={14} /> : <BookOpen size={14} />;
+  const typeIcon = (tp: string, rt?: string | null) => rt === 'powerpoint' ? <Presentation size={14} /> : tp === 'video' ? <Video size={14} /> : tp === 'image' || tp === 'infographic' ? <ImageIcon size={14} /> : tp === 'pdf' ? <FileText size={14} /> : <BookOpen size={14} />;
 
   const resourceIcon = (rt: string | null) => {
     if (rt === 'video') return <Video size={14} />;
     if (rt === 'image') return <ImageIcon size={14} />;
     if (rt === 'pdf') return <FileText size={14} />;
-    if (rt === 'powerpoint') return <FileText size={14} />;
+    if (rt === 'powerpoint') return <Presentation size={14} />;
     return <Download size={14} />;
   };
 
@@ -628,6 +628,15 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
     if (rt === 'pdf') return 'PDF';
     if (rt === 'powerpoint') return 'PowerPoint';
     return 'Archivo';
+  };
+
+  const moduleTypeLabel = (module: Module) => {
+    if (module.resource_type === 'powerpoint') return 'PowerPoint';
+    if (module.type === 'text') return 'Texto';
+    if (module.type === 'image' || module.type === 'infographic') return 'Imagen';
+    if (module.type === 'video') return 'Video';
+    if (module.type === 'pdf') return 'PDF';
+    return 'Módulo';
   };
 
   const moduleTypeOptions = [
@@ -732,19 +741,26 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
       </div></div>, document.body)}
 
       {modules.length === 0 ? <p className="muted" style={{ padding: '20px 0' }}>{t.noData}</p> :
-       <PaginatedList items={modules}>{(pageModules, firstItemIndex) => <div className="admin-list-stack">{pageModules.map((m, i) => (
-         <div key={m.id} className="admin-course-row">
-           <div className="course-icon gray-2"><GripVertical size={16} /></div>
-           <div className="course-row-info">
-             <strong>{firstItemIndex + i + 1}. {m.title}</strong>
-             <small>{typeIcon(m.type)} {m.type} · {m.duration}{m.resource_url ? ` · ${resourceIcon(m.resource_type)} ${resourceLabel(m.resource_type)}` : ''}</small>
+       <PaginatedList items={modules}>{(pageModules, firstItemIndex) => <div className="admin-list-stack">{pageModules.map((m, i) => {
+         const typeStyle = m.resource_type === 'powerpoint' ? 'ppt' : m.type === 'infographic' ? 'image' : m.type;
+         return (
+         <div key={m.id} className="module-list-row">
+           <div className="module-list-handle" aria-hidden="true"><GripVertical size={15} /></div>
+           <div className={`module-list-type-icon module-type-${typeStyle}`}>{typeIcon(m.type, m.resource_type)}</div>
+           <div className="module-list-content">
+             <div className="module-list-title"><span>{firstItemIndex + i + 1}</span><strong>{m.title}</strong></div>
+             <div className="module-list-meta">
+               <span className={`module-list-type-label module-type-${typeStyle}`}>{moduleTypeLabel(m)}</span>
+               <span className="module-list-duration"><Clock size={13} />{m.duration || 'Duración no definida'}</span>
+             </div>
            </div>
-           <div className="admin-course-actions">
-             <button className="icon-button" onClick={() => openEdit(m)} title="Editar"><Pencil size={16} /></button>
-             <button className="icon-button" onClick={() => setDeleteConfirm(m.id)}><Trash2 size={16} /></button>
+           <div className="module-list-actions">
+             <button className="icon-button" onClick={() => openEdit(m)} title="Editar" aria-label={`Editar ${m.title}`}><Pencil size={16} /></button>
+             <button className="icon-button" onClick={() => setDeleteConfirm(m.id)} title="Eliminar" aria-label={`Eliminar ${m.title}`}><Trash2 size={16} /></button>
            </div>
          </div>
-      ))}</div>}</PaginatedList>}
+         );
+       })}</div>}</PaginatedList>}
     </div>
   );
 }
