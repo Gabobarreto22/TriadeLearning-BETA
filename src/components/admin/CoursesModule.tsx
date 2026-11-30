@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, BookOpen, ChevronDown, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil, Presentation } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -478,6 +478,8 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [type, setType] = useState<ModuleType>('text');
+  const [typeChoice, setTypeChoice] = useState<ModuleType | 'ppt'>('text');
+  const [typePickerOpen, setTypePickerOpen] = useState(false);
   const [duration, setDuration] = useState('');
   const [body, setBody] = useState('');
   const [resourceUrl, setResourceUrl] = useState('');
@@ -498,11 +500,13 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
   const resourceUrlError = validation.error('resourceUrl', resourceInputMode === 'url' && Boolean(resourceUrl.trim()) && !isValidWebUrl(resourceUrl.trim()), 'Ingresa un enlace válido que comience con http:// o https://.');
   const canSave = Boolean(title.trim()) && !resourceUrlError;
 
-  const resetForm = () => { setEditingId(null); setTitle(''); setType('text'); setDuration(''); setBody(''); setResourceUrl(''); setResourceType(null); setResourceFileId(''); setResourceName(''); setResourceFile(null); setResourceInputMode('upload'); setError(null); validation.reset(); setShowForm(false); };
+  const resetForm = () => { setEditingId(null); setTitle(''); setType('text'); setTypeChoice('text'); setTypePickerOpen(false); setDuration(''); setBody(''); setResourceUrl(''); setResourceType(null); setResourceFileId(''); setResourceName(''); setResourceFile(null); setResourceInputMode('upload'); setError(null); validation.reset(); setShowForm(false); };
   const resetFormKeepOpen = () => {
     setEditingId(null);
     setTitle('');
     setType('text');
+    setTypeChoice('text');
+    setTypePickerOpen(false);
     setDuration('');
     setBody('');
     setResourceUrl('');
@@ -520,6 +524,8 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
     setEditingId(m.id);
     setTitle(m.title);
     setType(m.type);
+    setTypeChoice(m.resource_type === 'powerpoint' ? 'ppt' : m.type === 'image' || m.type === 'video' || m.type === 'pdf' ? m.type : 'text');
+    setTypePickerOpen(false);
     setDuration(m.duration ?? '');
     setBody(m.body ?? '');
     setResourceUrl(m.resource_url ?? '');
@@ -549,6 +555,7 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
     setResourceType(detectedType);
     setResourceInputMode('upload');
     setType(mapResourceTypeToModuleType(detectedType));
+    setTypeChoice(detectedType === 'powerpoint' ? 'ppt' : detectedType);
   };
 
   const handleRemoveResource = async () => {
@@ -623,6 +630,15 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
     return 'Archivo';
   };
 
+  const moduleTypeOptions = [
+    { value: 'text' as const, label: 'Texto', hint: 'Lectura', icon: <FileText size={20} /> },
+    { value: 'image' as const, label: 'Imagen', hint: 'Infografía', icon: <ImageIcon size={20} /> },
+    { value: 'video' as const, label: 'Video', hint: 'YouTube / Vimeo', icon: <Video size={20} /> },
+    { value: 'pdf' as const, label: 'PDF', hint: 'Documento', icon: <FileText size={20} /> },
+    { value: 'ppt' as const, label: 'PPT', hint: 'PowerPoint', icon: <Presentation size={20} /> },
+  ];
+  const selectedModuleType = moduleTypeOptions.find((option) => option.value === typeChoice) ?? moduleTypeOptions[0];
+
   return (
     <div className="editor-section">
       <div className="section-title"><div><h2>{t.modules}</h2><p className="muted">{modules.length} {t.modulesLabel}</p></div>
@@ -636,12 +652,10 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
           <div className="modal-form-grid" style={{ marginTop: 10 }}>
             <div className="field-group field-group-full"><label>{t.moduleTitle}</label><input className={`auth-input${titleError ? ' invalid' : ''}`} value={title} onChange={(e) => { setTitle(e.target.value); validation.touch('title'); }} onBlur={() => validation.touch('title')} aria-invalid={Boolean(titleError)} aria-describedby={titleError ? 'module-title-error' : undefined} />{titleError && <small className="auth-field-error" id="module-title-error">{titleError}</small>}</div>
             <div className="field-group"><label>{t.moduleType}</label>
-              <select className="auth-input" value={type} onChange={(e) => setType(e.target.value as ModuleType)}>
-                <option value="text">Texto</option>
-                <option value="image">Imagen</option>
-                <option value="video">Video</option>
-                <option value="pdf">Presentación PDF/PowerPoint</option>
-              </select>
+              <button type="button" className="selection-trigger" onClick={() => setTypePickerOpen(true)} aria-haspopup="dialog">
+                <span>{selectedModuleType.label}</span>
+                {selectedModuleType.icon}
+              </button>
             </div>
             <div className="field-group"><label>{t.moduleDuration}</label><input className="auth-input" value={duration} onChange={(e) => setDuration(e.target.value)} /></div>
             <div className="field-group field-group-full"><label>{t.moduleBody} <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>(opcional)</span></label><textarea className="auth-input" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Descripción o contenido del módulo..." /></div>
@@ -685,6 +699,27 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
           <div className="form-actions-row" style={{ marginTop: 4 }}>
             <button className="outline-button" onClick={resetForm}>{t.cancel}</button>
             <button className="primary-button" onClick={handleSave} disabled={saving || uploading || !canSave}>{saving ? t.loading : t.save}</button>
+          </div>
+        </div>
+      </div></div>, document.body)}
+
+      {typePickerOpen && createPortal(<div className="modal-backdrop" onClick={() => setTypePickerOpen(false)}><div className="course-modal module-type-modal" role="dialog" aria-modal="true" aria-labelledby="module-type-title" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="modal-close" onClick={() => setTypePickerOpen(false)} aria-label="Cerrar"><X size={19} /></button>
+        <div className="modal-body">
+          <p className="eyebrow">TIPOS DE MÓDULO DISPONIBLES</p>
+          <h2 id="module-type-title">Seleccionar tipo de módulo</h2>
+          <div className="module-type-options">
+            {moduleTypeOptions.map((option) => (
+              <button key={option.value} type="button" className={`module-type-option${typeChoice === option.value ? ' active' : ''}`} onClick={() => {
+                setTypeChoice(option.value);
+                setType(option.value === 'ppt' ? 'pdf' : option.value);
+                setTypePickerOpen(false);
+              }} aria-pressed={typeChoice === option.value}>
+                {option.icon}
+                <strong>{option.label}</strong>
+                <small>{option.hint}</small>
+              </button>
+            ))}
           </div>
         </div>
       </div></div>, document.body)}

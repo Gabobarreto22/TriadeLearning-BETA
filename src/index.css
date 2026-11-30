@@ -661,6 +661,16 @@ html.dark .form-actions-row .primary-button:active{background:#ffffff !important
 .selection-option.active>svg:last-child{color:var(--primary)}
 .selection-option-copy{display:flex;flex-direction:column;flex:1;min-width:0}
 .selection-option-copy small{color:var(--muted);font-size:12px}
+.module-type-modal{max-width:760px}
+.module-type-modal .modal-body{gap:12px}
+.module-type-modal .modal-body .eyebrow{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.module-type-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.module-type-option{display:flex;min-width:0;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.module-type-option:hover{background:var(--surface-2);border-color:var(--primary);transform:translateY(-1px)}
+.module-type-option.active{background:var(--surface-2);border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.module-type-option svg{color:var(--ink-2)}
+.module-type-option strong{font:700 12px 'Manrope',sans-serif;color:var(--text)}
+.module-type-option small{font-size:10px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 .selection-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:12px 14px;border-radius:12px;cursor:pointer;font:600 14px 'Manrope';text-align:left;transition:border-color .15s}
 .selection-trigger:hover{border-color:var(--primary)}
 .selection-trigger.invalid{border-color:#dc2626}
@@ -679,6 +689,7 @@ html.dark .form-actions-row .primary-button:active{background:#ffffff !important
 .reports-table td{padding:12px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
 .reports-table tbody tr:hover td{background:var(--surface-2)}
 @media(max-width:720px){.reports-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-export-actions{width:100%}.report-export-actions button{flex:1}}
+@media(max-width:540px){.module-type-options{grid-template-columns:repeat(2,minmax(0,1fr))}.module-type-option:last-child{grid-column:1 / -1}}
 .notification-type-current{display:flex;align-items:center;gap:8px}
 
 /* STATUS BADGE */
