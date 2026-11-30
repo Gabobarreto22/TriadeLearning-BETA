@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, ChevronDown, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -11,6 +11,7 @@ import { PaginatedList } from '../PaginatedList';
 import { ReportDropdown } from './ReportDropdown';
 import { SearchBar, filterByText } from './SearchBar';
 import { exportCoursesReport } from '@/lib/pdfReport';
+import { SelectionModal } from './SelectionModal';
 
 type CourseTab = 'info' | 'modules' | 'exams' | 'assignments' | 'prerequisites';
 
@@ -234,18 +235,20 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageInputMode, setImageInputMode] = useState<'upload' | 'url'>(course.image_url ? 'url' : 'upload');
-  const [iconName, setIconName] = useState(course.icon_name ?? 'BookOpen');
-  const [accent, setAccent] = useState(course.accent ?? 'gray-1');
+  const [iconName, setIconName] = useState(course.icon_name ?? '');
+  const [accent, setAccent] = useState(course.accent ?? '');
   const [estimatedHours, setEstimatedHours] = useState(String(course.estimated_hours ?? 0));
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [titleTouched, setTitleTouched] = useState(false);
   const [courseId, setCourseId] = useState(course.id ?? '');
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const [accentPickerOpen, setAccentPickerOpen] = useState(false);
   const courseImageRef = useRef<HTMLInputElement>(null);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({
     title: course.title ?? '', description: course.description ?? '', category: course.category ?? '', duration: course.duration ?? '',
-    imageUrl: course.image_url ?? '', hasImageFile: false, iconName: course.icon_name ?? 'BookOpen', accent: course.accent ?? 'gray-1', estimatedHours: String(course.estimated_hours ?? 0),
+    imageUrl: course.image_url ?? '', hasImageFile: false, iconName: course.icon_name ?? '', accent: course.accent ?? '', estimatedHours: String(course.estimated_hours ?? 0),
   }));
   const currentSnapshot = JSON.stringify({ title, description, category, duration, imageUrl, hasImageFile: Boolean(imageFile), iconName, accent, estimatedHours });
   const infoDirty = currentSnapshot !== savedSnapshot;
@@ -253,6 +256,9 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
   const validation = useLiveValidation();
   const titleError = titleTouched && !title.trim() ? 'El título del curso es obligatorio.' : null;
   const imageUrlError = validation.error('imageUrl', imageInputMode === 'url' && Boolean(imageUrl.trim()) && !isValidWebUrl(imageUrl.trim()), 'Ingresa un enlace válido que comience con http:// o https://.');
+
+  const resolvedIconName = iconName || 'BookOpen';
+  const resolvedAccent = accent || 'gray-1';
 
   const canLeaveEditor = useCallback(() => {
     if (infoDirty) {
@@ -321,7 +327,7 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
       }
       setUploadingImage(false);
     }
-    const courseData = { title, description, category, duration, image_url: finalImageUrl, accent, icon_name: iconName, estimated_hours: parseInt(estimatedHours) || 0 };
+    const courseData = { title, description, category, duration, image_url: finalImageUrl, accent: resolvedAccent, icon_name: resolvedIconName, estimated_hours: parseInt(estimatedHours) || 0 };
     let savedId = courseId;
     if (courseId) {
       const { error: uErr } = await supabase.from('courses').update(courseData).eq('id', courseId);
@@ -333,7 +339,7 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
       setCourseId(data.id);
     }
     setImageUrl(finalImageUrl); setImageFile(null); setImagePreview(null); setImageInputMode('url');
-    setSavedSnapshot(JSON.stringify({ title, description, category, duration, imageUrl: finalImageUrl, hasImageFile: false, iconName, accent, estimatedHours }));
+    setSavedSnapshot(JSON.stringify({ title, description, category, duration, imageUrl: finalImageUrl, hasImageFile: false, iconName: resolvedIconName, accent: resolvedAccent, estimatedHours }));
     setSaving(false);
     toast(courseId ? 'Curso actualizado' : 'Curso creado', 'success');
     onSaved(savedId);
@@ -397,8 +403,20 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
                   </div>
                 )}
               </div>
-              <div className="editor-input-block"><label>{t.courseIcon}</label><select className="auth-input" value={iconName} onChange={(e) => setIconName(e.target.value)}>{availableIcons.map((i) => <option key={i} value={i}>{i}</option>)}</select></div>
-              <div className="editor-input-block"><label>{t.courseAccent}</label><select className="auth-input" value={accent} onChange={(e) => setAccent(e.target.value)}>{availableAccents.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
+              <div className="editor-input-block">
+                <label>{t.courseIcon}</label>
+                <button type="button" className="selection-trigger" style={{ minHeight: 48, height: 48, padding: '7px 10px' }} onClick={() => setIconPickerOpen(true)}>
+                  <strong style={{ fontSize: 13 }}>{iconName || 'Seleccionar icono'}</strong>
+                  <span className={`course-icon ${resolvedAccent}`} style={{ height: 34, width: 34, borderRadius: 8, flexShrink: 0 }}>{iconName ? (() => { const PreviewIcon = getIcon(iconName); return <PreviewIcon size={17} />; })() : <Settings size={17} />}</span>
+                </button>
+              </div>
+              <div className="editor-input-block">
+                <label>{t.courseAccent}</label>
+                <button type="button" className="selection-trigger" style={{ minHeight: 48, height: 48, padding: '7px 10px' }} onClick={() => setAccentPickerOpen(true)}>
+                  <strong style={{ fontSize: 13 }}>{accent || 'Seleccionar color de acento'}</strong>
+                  <span className={`course-icon ${resolvedAccent}`} style={{ height: 34, width: 34, borderRadius: 8, flexShrink: 0 }}><BookOpen size={17} /></span>
+                </button>
+              </div>
             </div>
             <div className="form-actions-row"><button className="primary-button" onClick={handleSaveInfo} disabled={saving || !title.trim() || Boolean(imageUrlError)}>{saving ? t.loading : t.saveCourse}</button></div>
           </div>
@@ -408,6 +426,41 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
         {tab === 'assignments' && courseId && <AssignmentsTab t={t} courseId={courseId} assignments={course.assignments ?? []} jobRoles={jobRoles} departments={departments} onRefresh={onSaved} />}
         {tab === 'prerequisites' && courseId && <PrerequisitesTab t={t} courseId={courseId} prerequisites={course.prerequisites ?? []} allCourses={allCourses} onRefresh={onSaved} />}
       </div>
+      {iconPickerOpen && (
+        <SelectionModal
+          eyebrow={t.courseEditor}
+          title="Seleccionar icono"
+          options={[
+            { value: '', label: 'Seleccionar icono', icon: <span className={`course-icon ${resolvedAccent}`} style={{ height: 38, width: 38, borderRadius: 9 }}><Settings size={18} /></span> },
+            ...availableIcons.map((name) => {
+              const Icon = getIcon(name);
+              return { value: name, label: name, icon: <span className={`course-icon ${resolvedAccent}`} style={{ height: 38, width: 38, borderRadius: 9 }}><Icon size={18} /></span> };
+            }),
+          ]}
+          selectedValue={iconName}
+          searchPlaceholder="Buscar icono"
+          onSelect={(value) => { setIconName(value); setIconPickerOpen(false); }}
+          onClose={() => setIconPickerOpen(false)}
+        />
+      )}
+      {accentPickerOpen && (
+        <SelectionModal
+          eyebrow={t.courseEditor}
+          title="Seleccionar color de acento"
+          options={[
+            { value: '', label: 'Seleccionar color de acento', icon: <span className={`course-icon ${resolvedAccent}`} style={{ height: 38, width: 38, borderRadius: 9 }}><BookOpen size={18} /></span> },
+            ...availableAccents.map((name) => ({
+              value: name,
+              label: name,
+              icon: <span className={`course-icon ${name}`} style={{ height: 38, width: 38, borderRadius: 9 }}><BookOpen size={18} /></span>,
+            })),
+          ]}
+          selectedValue={accent}
+          searchPlaceholder="Buscar color"
+          onSelect={(value) => { setAccent(value); setAccentPickerOpen(false); }}
+          onClose={() => setAccentPickerOpen(false)}
+        />
+      )}
     </div>
   );
 }
