@@ -266,7 +266,9 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
       toast('Guarda los cambios del curso antes de salir', 'error');
       return false;
     }
-    const modulesWithoutExam = (course.modules ?? []).filter((module) => !(course.exam_questions ?? []).some((question) => question.module_id === module.id));
+    const modules = course.modules ?? [];
+    if (!courseId || modules.length === 0) return true;
+    const modulesWithoutExam = modules.filter((module) => !(course.exam_questions ?? []).some((question) => question.module_id === module.id));
     const hasFinalExamQuestions = (course.exam_questions ?? []).some((question) => question.module_id === null);
     if (modulesWithoutExam.length === 0 && hasFinalExamQuestions) return true;
     setTab('exams');
@@ -276,7 +278,7 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
     ];
     toast(`Completa los exámenes pendientes antes de salir de la configuración: ${pending.join(', ')}`, 'error');
     return false;
-  }, [infoDirty, course.modules, course.exam_questions, toast]);
+  }, [infoDirty, courseId, course.modules, course.exam_questions, toast]);
 
   useEffect(() => {
     onLeaveGuardChange(canLeaveEditor);
