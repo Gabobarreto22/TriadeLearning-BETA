@@ -267,6 +267,7 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
   const [deleting, setDeleting] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [changeRoleUser, setChangeRoleUser] = useState<Profile | null>(null);
+  const [changeRolePickerOpen, setChangeRolePickerOpen] = useState(false);
   const [changeReason, setChangeReason] = useState('');
   const [newRoleId, setNewRoleId] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState<Profile | null>(null);
@@ -478,13 +479,10 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
           <p className="muted">{changeRoleUser.full_name} → {getJobRoleName(changeRoleUser.job_role_id ?? '')}</p>
           <div className="modal-form-grid" style={{ marginTop: 10 }}>
             <div className="field-group field-group-full"><label>{t.jobRole}</label>
-              <select className={`auth-input${roleChangeError ? ' invalid' : ''}`} value={newRoleId} onChange={(e) => { setNewRoleId(e.target.value); validation.touch('changeRole'); }} onBlur={() => validation.touch('changeRole')} aria-invalid={Boolean(roleChangeError)} aria-describedby={roleChangeError ? 'change-role-error' : undefined}>
-                <option value="">{t.selectRole}</option>
-                {jobRoles.map((r) => {
-                  const dept = departments.find((d) => d.id === r.department_id)?.name;
-                  return <option key={r.id} value={r.id}>{dept ? `${r.name} · ${dept}` : r.name}</option>;
-                })}
-              </select>
+              <button type="button" className={`selection-trigger${roleChangeError ? ' invalid' : ''}`} onClick={() => { validation.touch('changeRole'); setChangeRolePickerOpen(true); }} aria-invalid={Boolean(roleChangeError)} aria-describedby={roleChangeError ? 'change-role-error' : undefined}>
+                <span>{getJobRoleName(newRoleId) || t.selectRole}</span>
+                <Briefcase size={16} />
+              </button>
               {roleChangeError && <small className="auth-field-error" id="change-role-error">{roleChangeError}</small>}
             </div>
             <div className="field-group field-group-full"><label>{t.changeRoleReason}</label>
@@ -497,6 +495,22 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
           </div>
         </div>
       </div></div>, document.body)}
+
+      {changeRolePickerOpen && (
+        <SelectionModal
+          eyebrow={t.changeRole}
+          title="Seleccionar cargo"
+          options={jobRoles.map((role) => ({
+            value: role.id,
+            label: role.name,
+            hint: departments.find((department) => department.id === role.department_id)?.name,
+          }))}
+          selectedValue={newRoleId}
+          searchPlaceholder="Buscar cargo"
+          onSelect={(value) => { setNewRoleId(value); validation.touch('changeRole'); setChangeRolePickerOpen(false); }}
+          onClose={() => setChangeRolePickerOpen(false)}
+        />
+      )}
 
       {disableConfirm && createPortal(<div className="modal-backdrop" onClick={() => setDisableConfirm(null)}><div className="exit-warning-modal" onClick={(e) => e.stopPropagation()}>
         <div className="exit-warning-icon"><Power size={40} /></div>
