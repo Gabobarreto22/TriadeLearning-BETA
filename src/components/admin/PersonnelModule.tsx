@@ -128,6 +128,8 @@ export function PersonnelModule({ t, team, jobRoles, departments, courses, onRef
     admins: team.filter((m) => m.role === 'admin').map((a) => ({
       full_name: a.full_name,
       email: a.email,
+      cedula: a.cedula,
+      telefono: a.telefono,
       is_active: a.is_active,
     })),
     departments: departments.map((d) => ({

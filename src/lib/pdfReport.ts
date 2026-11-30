@@ -194,7 +194,7 @@ export type PdfReportContext = {
 
 export function exportPersonnelReport(opts: {
   employees: { full_name: string; email: string | null; cedula: string | null; telefono: string | null; is_active: boolean; jobRoleName?: string; deptName?: string }[];
-  admins: { full_name: string; email: string | null; is_active: boolean }[];
+  admins: { full_name: string; email: string | null; cedula: string | null; telefono: string | null; is_active: boolean }[];
   departments: { name: string; code: string; description: string; is_active: boolean }[];
   jobRoles: { name: string; description: string; deptName?: string; courseCount: number; is_active: boolean }[];
   scope: 'all' | 'employees' | 'admins' | 'departments' | 'roles' | 'history' | 'requirements';
@@ -228,8 +228,8 @@ export function exportPersonnelReport(opts: {
       { value: opts.admins.length, label: 'Administradores', detail: 'Cuentas incluidas' },
       { value: opts.admins.filter((a) => a.is_active).length, label: 'Activos', detail: 'Con acceso vigente' },
       { value: opts.admins.filter((a) => !a.is_active).length, label: 'Inactivos', detail: 'Sin acceso vigente' },
-    ]) + table(['Nombre', 'Correo', 'Estado'],
-      opts.admins.map((a) => [escapeHtml(a.full_name), escapeHtml(a.email), a.is_active ? badge('Activo', 'green') : badge('Inactivo', 'red')])), scope === 'all');
+    ]) + table(['Nombre', 'Correo', 'Cédula', 'Teléfono', 'Estado'],
+      opts.admins.map((a) => [escapeHtml(a.full_name), escapeHtml(a.email), escapeHtml(a.cedula), escapeHtml(a.telefono), a.is_active ? badge('Activo', 'green') : badge('Inactivo', 'red')])), scope === 'all');
   }
   if (scope === 'all' || scope === 'departments') {
     body += section('Departamentos', summaryCards([
@@ -237,7 +237,8 @@ export function exportPersonnelReport(opts: {
       { value: opts.departments.filter((d) => d.is_active).length, label: 'Activos', detail: 'Áreas vigentes' },
       { value: opts.departments.filter((d) => !d.is_active).length, label: 'Inactivos', detail: 'Áreas no vigentes' },
     ]) + table(['Nombre', 'Código', 'Descripción', 'Estado'],
-      opts.departments.map((d) => [escapeHtml(d.name), escapeHtml(d.code), escapeHtml(d.description), d.is_active ? badge('Activo', 'green') : badge('Inactivo', 'red')])), scope === 'all');
+      opts.departments.map((d) => [escapeHtml(d.name), escapeHtml(d.code), escapeHtml(d.description), d.is_active ? badge('Activo', 'green') : badge('Inactivo', 'red')]),
+      'personnel-departments-table'), scope === 'all');
   }
   if (scope === 'all' || scope === 'roles') {
     const roleRows = opts.jobRoles.map((r) => [escapeHtml(r.name), escapeHtml(r.description), escapeHtml(r.deptName), String(r.courseCount), r.is_active ? badge('Activo', 'green') : badge('Inactivo', 'red')]);
