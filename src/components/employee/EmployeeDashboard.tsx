@@ -13,13 +13,32 @@ export function Dashboard({ t, navigate, courses, getCourseState, onSelect, prof
   const completed = courses.filter((c) => getCourseState(c.id).courseExamPassed);
   const overallProgress = courses.length > 0 ? Math.round((completed.length / courses.length) * 100) : 0;
 
+  const learningMinutes = courses.reduce((total, course) => {
+    const state = getCourseState(course.id);
+    const fallbackMinutes = (course.estimated_hours || 0) * 60;
+
+    return total + course.modules.reduce((courseTotal, module, index) => {
+      if (!state.completedModules[index]) return courseTotal;
+
+      const configuredMinutes = Number(module.duration_minutes) || 0;
+      if (configuredMinutes > 0) return courseTotal + configuredMinutes;
+
+      const fallbackPerModule = course.modules.length > 0 ? fallbackMinutes / course.modules.length : 0;
+      return courseTotal + fallbackPerModule;
+    }, 0);
+  }, 0);
+
+  const learningHours = learningMinutes >= 60
+    ? `${(learningMinutes / 60).toFixed(1).replace(/\.0$/, '')}h`
+    : `${Math.round(learningMinutes)}m`;
+
   return <div className="page animate-in">
     <div className="page-heading"><div><p className="eyebrow">MI ESPACIO DE APRENDIZAJE</p><h1>{t.welcome}, {profile.full_name.split(' ')[0]}</h1><p className="muted">{t.subtitle}</p></div><button className="primary-button" onClick={() => navigate(employeePaths.catalog)}><BookOpen size={18} />{t.catalog}<ArrowRight size={17} /></button></div>
     <section className="stats-grid">
       <StatCard icon={<BookOpen />} value={String(courses.length)} label={t.assigned} tone="g1" />
       <StatCard icon={<BarChart3 />} value={`${overallProgress}%`} label={t.progress} tone="g2" />
       <StatCard icon={<Award />} value={String(completed.length)} label={t.certificatesStat} tone="g3" />
-      <StatCard icon={<Clock3 />} value="4.5h" label={t.hours} tone="g4" />
+      <StatCard icon={<Clock3 />} value={learningHours} label={t.hours} tone="g4" />
     </section>
     {courses.length === 0 ? <div className="empty-state"><BookOpen size={30} /><h3>{t.noCourses}</h3></div> : <>
     <div className="content-grid">

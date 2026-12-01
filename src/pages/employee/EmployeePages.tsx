@@ -76,6 +76,7 @@ export function CoursePlayerPage() {
   const entryStatus = useCourseEntry(course);
 
   if (!course) return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}>{t.noCourses}</p></div>;
+  if (getCourseState(course.id).courseExamPassed) return <div className="page animate-in"><div className="empty-state"><h3>Este curso ya fue completado</h3><button className="outline-button" onClick={() => navigate(employeePaths.catalog)}>{t.backToCatalog}</button></div></div>;
   if (entryStatus === 'loading') return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}>{t.loading}</p></div>;
   if (entryStatus === 'error') return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}><button className="outline-button" onClick={() => navigate(employeePaths.catalog)}>{t.backToCatalog}</button></p></div>;
 
@@ -100,6 +101,7 @@ export function ExamPage() {
   const entryStatus = useCourseEntry(course);
 
   if (!course) return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}>{t.noCourses}</p></div>;
+  if (getCourseState(course.id).courseExamPassed) return <div className="page animate-in"><div className="empty-state"><h3>Este curso ya fue completado</h3><button className="outline-button" onClick={() => navigate(employeePaths.catalog)}>{t.backToCatalog}</button></div></div>;
   if (entryStatus === 'loading') return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}>{t.loading}</p></div>;
   if (entryStatus === 'error') return <div className="page animate-in"><p className="muted" style={{ padding: 40 }}><button className="outline-button" onClick={() => navigate(employeePaths.catalog)}>{t.backToCatalog}</button></p></div>;
 

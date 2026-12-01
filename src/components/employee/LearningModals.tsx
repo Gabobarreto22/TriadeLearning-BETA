@@ -50,7 +50,9 @@ export function CourseModal({ course, t, courseState, onClose, onOpenPlayer, onO
           {courseState.courseExamPassed ? <span className="exam-badge passed"><Check size={14} />Aprobada</span> : courseExamAvailable ? <button className="primary-button exam-action" onClick={() => onOpenExam(course, 'course')}><Play size={15} />{t.takeCourseExam}</button> : <span className="exam-badge locked"><LockKeyhole size={14} />{t.modulesRequired}</span>}
         </div>
       </div>
-      <button className="primary-button modal-action" onClick={() => onOpenPlayer(course)}><Play size={17} />{progress > 0 ? t.resume : t.start}</button>
+      {courseState.courseExamPassed
+        ? <span className="exam-badge passed modal-action"><Check size={15} />Curso completado</span>
+        : <button className="primary-button modal-action" onClick={() => onOpenPlayer(course)}><Play size={17} />{progress > 0 ? t.resume : t.start}</button>}
     </div>
   </div></div>, document.body);
 }

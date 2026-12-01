@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, Play, Search } from 'lucide-react';
+import { ArrowRight, Clock3, LockKeyhole, Play, Search } from 'lucide-react';
 import { PaginatedList } from '@/components/PaginatedList';
 import { copy } from '@/lib/copy';
 import { getIcon } from '@/lib/icons';
@@ -37,15 +37,15 @@ function CourseCard({ course, t, getCourseState, onSelect }: { course: CourseWit
   const progress = course.modules.length > 0 ? Math.round((completedCount / course.modules.length) * 100) : 0;
   const status = state.courseExamPassed ? t.completed : progress > 0 ? t.inProgress : t.notStarted;
   const statusClass = state.courseExamPassed ? 'status-completado' : progress > 0 ? 'status-en-progreso' : 'status-no-iniciado';
-  return <article className="course-card">
+  return <article className={`course-card${state.courseExamPassed ? ' completed' : ''}`}>
     <div className={`course-cover ${course.accent}`} style={{ backgroundImage: `url(${course.image_url})` }}>
       <div className="cover-overlay" /><div className="cover-icon"><Icon size={22} /></div><span className="cover-category">{course.category}</span>
-      <button className="cover-play" onClick={() => onSelect(course)}><Play size={18} fill="currentColor" /></button>
+      <button className="cover-play" disabled={state.courseExamPassed} onClick={() => onSelect(course)} title={state.courseExamPassed ? t.completed : undefined}>{state.courseExamPassed ? <LockKeyhole size={18} /> : <Play size={18} fill="currentColor" />}</button>
     </div>
     <div className="course-card-body">
       <div className="course-meta"><span><Clock3 size={14} />{course.duration}</span><span className={`status ${statusClass}`}>{status}</span></div>
       <h3>{course.title}</h3><p>{course.description}</p>
-      <div className="course-card-footer"><div className="card-progress"><div className="progress-label"><span>{progress > 0 ? `${progress}% completado` : t.notStarted}</span><strong>{progress}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div></div><button className="card-arrow" onClick={() => onSelect(course)}><ArrowRight size={18} /></button></div>
+      <div className="course-card-footer"><div className="card-progress"><div className="progress-label"><span>{progress > 0 ? `${progress}% completado` : t.notStarted}</span><strong>{progress}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div></div><button className="card-arrow" disabled={state.courseExamPassed} onClick={() => onSelect(course)} title={state.courseExamPassed ? t.completed : undefined}>{state.courseExamPassed ? <LockKeyhole size={18} /> : <ArrowRight size={18} />}</button></div>
     </div>
   </article>;
 }

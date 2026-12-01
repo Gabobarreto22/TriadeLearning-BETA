@@ -207,6 +207,11 @@ export function EmployeeLayout({ profile }: { profile: Profile }) {
   };
 
   const openPlayer = async (course: CourseWithRelations, moduleId?: string) => {
+    if (getCourseState(course.id).courseExamPassed) {
+      toast('Este curso ya fue completado', 'info');
+      setSelectedCourse(null);
+      return;
+    }
     if (!(await ensureRequirement(course))) return;
     setSelectedCourse(null);
     setMobileOpen(false);
@@ -215,6 +220,11 @@ export function EmployeeLayout({ profile }: { profile: Profile }) {
   };
 
   const openExam = async (course: CourseWithRelations, type: ExamType, moduleId?: string) => {
+    if (getCourseState(course.id).courseExamPassed) {
+      toast('Este curso ya fue completado', 'info');
+      setSelectedCourse(null);
+      return;
+    }
     if (!(await ensureRequirement(course))) return;
     setSelectedCourse(null);
     setMobileOpen(false);
