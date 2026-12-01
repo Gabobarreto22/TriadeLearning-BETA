@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, GripVertical, Star, Upload, Loader2, Pencil, Presentation, Clock } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, Star, Upload, Loader2, Pencil, Presentation, Clock, Eye } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -12,6 +12,8 @@ import { ReportDropdown } from './ReportDropdown';
 import { SearchBar, filterByText } from './SearchBar';
 import { exportCoursesReport } from '@/lib/pdfReport';
 import { SelectionModal } from './SelectionModal';
+import { CoursePlayer } from '@/components/employee/CoursePlayer';
+import { usePreferences } from '@/lib/preferences';
 
 type CourseTab = 'info' | 'modules' | 'exams' | 'assignments' | 'prerequisites';
 
@@ -423,7 +425,7 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
             <div className="form-actions-row"><button className="primary-button" onClick={handleSaveInfo} disabled={saving || !title.trim() || Boolean(imageUrlError)}>{saving ? t.loading : t.saveCourse}</button></div>
           </div>
         )}
-        {tab === 'modules' && courseId && <ModulesTab t={t} courseId={courseId} modules={course.modules ?? []} onRefresh={onSaved} />}
+        {tab === 'modules' && courseId && <ModulesTab t={t} course={course} onRefresh={onSaved} />}
         {tab === 'exams' && courseId && <ExamsTab t={t} courseId={courseId} modules={course.modules ?? []} questions={course.exam_questions ?? []} onRefresh={onSaved} />}
         {tab === 'assignments' && courseId && <AssignmentsTab t={t} courseId={courseId} assignments={course.assignments ?? []} jobRoles={jobRoles} departments={departments} onRefresh={onSaved} />}
         {tab === 'prerequisites' && courseId && <PrerequisitesTab t={t} courseId={courseId} prerequisites={course.prerequisites ?? []} allCourses={allCourses} onRefresh={onSaved} />}
@@ -468,13 +470,16 @@ function CourseEditor({ t, course, jobRoles, departments, allCourses, profile, o
 }
 
 // ===================== MODULES TAB =====================
-function ModulesTab({ t, courseId, modules, onRefresh }: {
+function ModulesTab({ t, course, onRefresh }: {
   t: AdminStrings;
-  courseId: string;
-  modules: Module[];
+  course: CourseWithRelations;
   onRefresh: () => void;
 }) {
+  const courseId = course.id;
+  const modules = course.modules ?? [];
+  const { t: playerStrings } = usePreferences();
   const [showForm, setShowForm] = useState(false);
+  const [previewModule, setPreviewModule] = useState<Module | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [type, setType] = useState<ModuleType>('text');
@@ -733,6 +738,19 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
         </div>
       </div></div>, document.body)}
 
+      {previewModule && createPortal(<div className="modal-backdrop module-preview-backdrop" onClick={() => setPreviewModule(null)}><div className="module-preview-modal" role="dialog" aria-modal="true" aria-label={`Vista previa: ${previewModule.title}`} onClick={(e) => e.stopPropagation()}>
+        <CoursePlayer
+          t={playerStrings}
+          course={course}
+          initialModuleId={previewModule.id}
+          courseState={{ completedModules: modules.map(() => false) }}
+          previewMode
+          onBack={() => setPreviewModule(null)}
+          onExam={() => undefined}
+          onMarkComplete={() => undefined}
+        />
+      </div></div>, document.body)}
+
       {deleteConfirm && createPortal(<div className="modal-backdrop" onClick={() => setDeleteConfirm(null)}><div className="exit-warning-modal" onClick={(e) => e.stopPropagation()}>
         <div className="exit-warning-icon"><Trash2 size={40} /></div>
         <h2>{t.deleteConfirm}</h2>
@@ -745,7 +763,6 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
          const typeStyle = m.resource_type === 'powerpoint' ? 'ppt' : m.type === 'infographic' ? 'image' : m.type;
          return (
          <div key={m.id} className="module-list-row">
-           <div className="module-list-handle" aria-hidden="true"><GripVertical size={15} /></div>
            <div className={`module-list-type-icon module-type-${typeStyle}`}>{typeIcon(m.type, m.resource_type)}</div>
            <div className="module-list-content">
              <div className="module-list-title"><span>{firstItemIndex + i + 1}</span><strong>{m.title}</strong></div>
@@ -755,6 +772,7 @@ function ModulesTab({ t, courseId, modules, onRefresh }: {
              </div>
            </div>
            <div className="module-list-actions">
+             <button className="icon-button" onClick={() => setPreviewModule(m)} title="Vista previa" aria-label={`Vista previa de ${m.title}`}><Eye size={16} /></button>
              <button className="icon-button" onClick={() => openEdit(m)} title="Editar" aria-label={`Editar ${m.title}`}><Pencil size={16} /></button>
              <button className="icon-button" onClick={() => setDeleteConfirm(m.id)} title="Eliminar" aria-label={`Eliminar ${m.title}`}><Trash2 size={16} /></button>
            </div>

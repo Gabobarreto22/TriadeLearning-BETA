@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Award, Check, ChevronLeft, ChevronRight, FileText, Image as ImageIcon, LockKeyhole, Pause, Play, Video } from 'lucide-react';
+import { ArrowLeft, Award, Check, ChevronLeft, ChevronRight, FileText, Image as ImageIcon, LockKeyhole, Pause, Play, Video, X } from 'lucide-react';
 import { PdfPlayer, PowerPointPlayer, UploadedVideoPlayer, VimeoCoursePlayer, YouTubeCoursePlayer } from '@/components/employee/CourseMediaPlayers';
 import type { ExamType } from '@/components/employee/employeeTypes';
 import { copy } from '@/lib/copy';
 import { getIcon } from '@/lib/icons';
 import type { CourseWithRelations } from '@/lib/supabase';
 
-export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, onExam, onMarkComplete }: { t: typeof copy.ES; course: CourseWithRelations; initialModuleId?: string; courseState: { completedModules: boolean[] }; onBack: () => void; onExam: (c: CourseWithRelations, type: ExamType, moduleId?: string) => void; onMarkComplete: (moduleId: string) => void }) {
+export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, onExam, onMarkComplete, previewMode = false }: { t: typeof copy.ES; course: CourseWithRelations; initialModuleId?: string; courseState: { completedModules: boolean[] }; onBack: () => void; onExam: (c: CourseWithRelations, type: ExamType, moduleId?: string) => void; onMarkComplete: (moduleId: string) => void; previewMode?: boolean }) {
   const firstIncompleteModuleIdx = courseState.completedModules.findIndex((completed) => !completed);
-  const lastUnlockedModuleIdx = firstIncompleteModuleIdx < 0 ? course.modules.length - 1 : firstIncompleteModuleIdx;
+  const lastUnlockedModuleIdx = previewMode ? course.modules.length - 1 : firstIncompleteModuleIdx < 0 ? course.modules.length - 1 : firstIncompleteModuleIdx;
   const [moduleIdx, setModuleIdx] = useState(() => {
     if (!initialModuleId) return 0;
     const idx = course.modules.findIndex((m) => m.id === initialModuleId);
@@ -83,7 +83,7 @@ export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, 
   const externalVideoEmbedUrl = youtubeEmbedUrl || vimeoEmbedUrl;
 
   return <div className="page animate-in player-page">
-    <div className="player-header"><button className="back-button" onClick={onBack}><ArrowLeft size={18} />{t.exitCourse}</button><div className="player-course-info"><span className={`course-icon-sm ${course.accent}`}><Icon size={18} /></span><div><strong>{course.title}</strong><small>{course.category} · {course.duration}</small></div></div></div>
+    <div className="player-header"><button className="back-button" onClick={onBack}>{previewMode ? <X size={18} /> : <ArrowLeft size={18} />}{previewMode ? 'Cerrar vista previa' : t.exitCourse}</button><div className="player-course-info"><span className={`course-icon-sm ${course.accent}`}><Icon size={18} /></span><div><strong>{course.title}</strong><small>{course.category} · {course.duration}</small></div></div></div>
     <div className="player-layout">
       <div className="player-main"><div className="player-content">
         {isVideoModule && (externalVideoEmbedUrl ? (
@@ -99,8 +99,8 @@ export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, 
         {!isVideoModule && isPdfModule && !isPowerPointModule && resourceUrl && <PdfPlayer key={current.id} src={resourceUrl} title={current.title} onEnded={() => setFinishedMediaModules((modules) => new Set(modules).add(current.id))} />}
         {!isVideoModule && current.type === 'text' && <div className="player-text-icon"><FileText size={48} /></div>}
         {!isVideoModule && <div className="player-text"><div className="player-module-tag">{moduleTypeIcon}{moduleTypeLabel} · {current.duration}</div><h2>{current.title}</h2><p>{current.body}</p></div>}
-        {moduleExamRequired && <div className="module-complete-banner" style={{ marginBottom: 16 }}><Award size={16} />{moduleExamPassed ? 'Examen del módulo aprobado' : 'Debes aprobar el examen del módulo para avanzar'}</div>}
-        <div className="player-nav-buttons">
+        {!previewMode && moduleExamRequired && <div className="module-complete-banner" style={{ marginBottom: 16 }}><Award size={16} />{moduleExamPassed ? 'Examen del módulo aprobado' : 'Debes aprobar el examen del módulo para avanzar'}</div>}
+        {!previewMode && <div className="player-nav-buttons">
           {moduleIdx > 0 && <button className="outline-button player-prev" onClick={() => setModuleIdx(moduleIdx - 1)}><ChevronLeft size={16} />{t.prevQ}</button>}
           {moduleIdx < course.modules.length - 1 ? <button className="primary-button player-next" disabled={requiresMediaCompletion && !currentMediaFinished} onClick={() => {
             if (requiresMediaCompletion && !currentMediaFinished) return;
@@ -119,10 +119,10 @@ export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, 
             if (!currentModuleComplete) onMarkComplete(current.id);
             onExam(course, 'course');
           }}><Award size={16} />{t.takeExam}</button>}
-        </div>
-        {currentModuleComplete && <div className="module-complete-banner"><Check size={16} />{t.moduleComplete}</div>}
+        </div>}
+        {!previewMode && currentModuleComplete && <div className="module-complete-banner"><Check size={16} />{t.moduleComplete}</div>}
       </div></div>
-      <aside className="player-sidebar">
+      {!previewMode && <aside className="player-sidebar">
         <div className="section-title"><div><h2>{t.modules}</h2><p className="muted">{courseState.completedModules.filter(Boolean).length} / {course.modules.length} {t.moduleProgress.toLowerCase()}</p></div></div>
         <div className="player-module-list">{course.modules.map((m, i) => {
           const unlocked = isModuleUnlocked(i);
@@ -133,7 +133,7 @@ export function CoursePlayer({ t, course, initialModuleId, courseState, onBack, 
           </button>;
         })}</div>
         {allModulesComplete && <div className="exam-ready-banner"><Award size={16} /><span>{t.courseExamReadyDesc}</span><button className="primary-button" onClick={() => onExam(course, 'course')}>{t.goToExam}</button></div>}
-      </aside>
+      </aside>}
     </div>
   </div>;
 }
