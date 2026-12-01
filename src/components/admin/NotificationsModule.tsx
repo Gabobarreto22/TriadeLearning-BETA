@@ -216,13 +216,19 @@ export function NotificationsModule({ t, data, onRefresh }: { t: AdminStrings; d
       <div className="section-card">
         {notifications.length > 0 && <SearchBar value={search} onChange={setSearch} placeholder={`${t.search} ${t.notifications.toLowerCase()}...`} />}
         {notifications.length === 0 ? <div className="empty-state"><Bell size={30} /><h3>{t.noNotifications}</h3></div> :
-         <PaginatedList items={filterByText(notifications, search, (n) => [n.title, n.message, n.user?.full_name, n.type])}>{(pageNotifications) => <div className="admin-list-stack">{pageNotifications.map((n) => (
-           <div key={n.id} className="admin-course-row">
-             <div className={`course-icon ${n.type === 'warning' ? 'gray-3' : 'gray-1'}`}>{typeIcon(n.type)}</div>
-             <div className="course-row-info"><strong>{n.title}</strong><small>{n.user?.full_name ?? '—'} · {n.message}</small></div>
-             <span className={`status-badge ${n.is_read ? 'active' : 'inactive'}`}>{n.is_read ? t.read : t.unread}</span>
-             <div className="admin-course-actions notification-actions"><button className="icon-button notification-action action-delete" onClick={() => setDeleteConfirm(n.id)} title={t.delete} aria-label={`${t.delete}: ${n.title}`}><Trash2 size={16} /></button></div>
-           </div>
+         <PaginatedList items={filterByText(notifications, search, (n) => [n.title, n.message, n.user?.full_name, n.type])}>{(pageNotifications) => <div className="notification-record-list">{pageNotifications.map((n) => (
+           <article key={n.id} className={`notification-record notification-type-${n.type}${n.is_read ? ' is-read' : ' is-unread'}`}>
+             <div className="notification-record-icon">{typeIcon(n.type)}</div>
+             <div className="notification-record-copy">
+               <div className="notification-record-heading"><strong>{n.title}</strong><span className="notification-kind">{notificationTypes.find((option) => option.value === n.type)?.label ?? t.info}</span></div>
+               <span className="notification-recipient">Para: {n.user?.full_name ?? '—'}</span>
+               <p>{n.message}</p>
+             </div>
+             <div className="notification-record-tools">
+               <span className={`notification-read-state ${n.is_read ? 'read' : 'unread'}`}><i />{n.is_read ? t.read : t.unread}</span>
+               <button className="icon-button notification-action action-delete" onClick={() => setDeleteConfirm(n.id)} title={t.delete} aria-label={`${t.delete}: ${n.title}`}><Trash2 size={16} /></button>
+             </div>
+           </article>
          ))}</div>}</PaginatedList>}
       </div>
     </div>

@@ -618,6 +618,29 @@ html.dark .course-management-action.action-delete:hover{border-color:rgba(248,11
 .notification-action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .notification-action.action-delete:hover{border-color:rgba(220,38,38,.16);background:rgba(220,38,38,.08);color:#b91c1c}
 html.dark .notification-action.action-delete:hover{border-color:rgba(248,113,113,.2);background:rgba(248,113,113,.14);color:#fca5a5}
+ .notification-record-list{display:flex;flex-direction:column;gap:9px}
+.notification-record{--notification-accent:#2563eb;display:flex;align-items:center;gap:13px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);transition:border-color .15s,background .15s,box-shadow .15s}
+.notification-record:hover{border-color:var(--line-2);background:var(--surface);box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.notification-record.notification-type-success{--notification-accent:#059669}
+.notification-record.notification-type-warning,.notification-record.notification-type-reminder{--notification-accent:#d97706}
+.notification-record.notification-type-error{--notification-accent:#dc2626}
+.notification-record-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--notification-accent) 18%,var(--border));border-radius:9px;background:color-mix(in srgb,var(--notification-accent) 9%,var(--surface));color:var(--notification-accent)}
+.notification-record-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;padding-top:1px}
+.notification-record-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.notification-record-heading strong{overflow:hidden;color:var(--ink);font:700 13px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.notification-kind{flex:0 0 auto;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--notification-accent) 9%,var(--surface));color:var(--notification-accent);font:700 9px 'Manrope',sans-serif}
+.notification-recipient{overflow:hidden;color:var(--ink-2);font:600 10px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.notification-record-copy p{display:-webkit-box;overflow:hidden;margin:0;color:var(--muted);font-size:11px;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.notification-record-tools{display:flex;flex:0 0 auto;align-items:center;gap:10px}
+.notification-read-state{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:5px;font:700 9px 'Manrope',sans-serif;text-transform:uppercase;white-space:nowrap}
+.notification-read-state i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.notification-read-state.read{background:var(--surface-3);color:var(--muted)}
+.notification-read-state.unread{background:rgba(37,99,235,.09);color:#1d4ed8}
+html.dark .notification-read-state.unread{background:rgba(96,165,250,.14);color:#93c5fd}
+html.dark .notification-record.notification-type-success .notification-record-icon{background:rgba(52,211,153,.13);color:#6ee7b7}
+html.dark .notification-record.notification-type-warning .notification-record-icon,html.dark .notification-record.notification-type-reminder .notification-record-icon{background:rgba(251,191,36,.13);color:#fcd34d}
+html.dark .notification-record.notification-type-error .notification-record-icon{background:rgba(248,113,113,.13);color:#fca5a5}
+@media(max-width:540px){.notification-record{gap:9px;padding:10px}.notification-record-icon{flex-basis:34px;width:34px;height:34px}.notification-record-heading{align-items:flex-start;flex-direction:column;gap:3px}.notification-record-heading strong{max-width:100%;white-space:normal}.notification-record-tools{align-items:flex-end;flex-direction:column;gap:3px}.notification-read-state{padding:3px 5px;font-size:8px}.notification-action{width:30px;height:30px}}
 @media(max-width:540px){.module-list-row{gap:8px;padding:10px}.module-list-type-icon{flex-basis:38px;width:38px;height:38px}.module-list-title strong{font-size:13px}.module-list-actions{gap:0}.module-list-actions .icon-button{width:30px;height:30px}}
 @media(max-width:540px){.course-management-row{gap:9px;padding:10px}.course-management-icon{flex-basis:38px;width:38px;height:38px}.course-management-copy>strong{font-size:12px}.course-management-meta{gap:5px;font-size:10px}.course-management-meta .course-category-label{max-width:48vw}.course-management-actions{gap:0}.course-management-actions .course-management-action{width:30px;height:30px}}
 .assignment-list{display:flex;flex-direction:column;gap:8px}
