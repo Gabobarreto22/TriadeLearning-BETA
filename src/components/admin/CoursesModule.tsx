@@ -17,6 +17,15 @@ import { usePreferences } from '@/lib/preferences';
 
 type CourseTab = 'info' | 'modules' | 'exams' | 'assignments' | 'prerequisites';
 
+function CourseSectionHeader({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) {
+  return (
+    <div className="course-section-header">
+      <div className="course-section-heading-copy"><h2>{title}</h2><p>{description}</p></div>
+      {action && <div className="course-section-header-action">{action}</div>}
+    </div>
+  );
+}
+
 function useLiveValidation() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
@@ -655,9 +664,7 @@ function ModulesTab({ t, course, onRefresh }: {
 
   return (
     <div className="editor-section">
-      <div className="section-title"><div><h2>{t.modules}</h2><p className="muted">{modules.length} {t.modulesLabel}</p></div>
-        <button className="outline-button" onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.addModule}</button>
-      </div>
+      <CourseSectionHeader title={t.modules} description={`${modules.length} ${t.modulesLabel}`} action={<button className="outline-button" onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.addModule}</button>} />
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={resetForm}><X size={19} /></button>
         <div className="modal-body">
@@ -903,10 +910,7 @@ function ExamsTab({ t, courseId, modules, questions, onRefresh }: {
 
   return (
     <div className="editor-section">
-      <div className="exam-overview-heading">
-        <div><p className="eyebrow">EVALUACIONES DEL CURSO</p><h2>{t.exams}</h2></div>
-        <span className="exam-total-count"><FileText size={14} />{questions.length} {questions.length === 1 ? 'pregunta' : 'preguntas'}</span>
-      </div>
+      <CourseSectionHeader title={t.exams} description={`${questions.length} ${questions.length === 1 ? 'pregunta' : 'preguntas'}`} />
 
       {examGroups.map((exam) => (
         <section key={exam.id} className={`exam-group${exam.moduleId === null ? ' exam-group-final' : ''}`}>
@@ -1033,9 +1037,7 @@ function AssignmentsTab({ t, courseId, assignments, jobRoles, departments, onRef
 
   return (
     <div className="editor-section">
-      <div className="section-title"><div><h2>{t.manageAssignments}</h2><p className="muted">{assignments.length} {t.assignedRole}s</p></div>
-        <button className="outline-button" onClick={() => { validation.reset(); setError(null); setShowForm(true); }}><Plus size={16} />{t.assignCourse}</button>
-      </div>
+      <CourseSectionHeader title={t.manageAssignments} description={`${assignments.length} ${t.assignedRole}s`} action={<button className="outline-button" onClick={() => { validation.reset(); setError(null); setShowForm(true); }}><Plus size={16} />{t.assignCourse}</button>} />
       {showForm && createPortal(<div className="modal-backdrop" onClick={() => { setShowForm(false); validation.reset(); }}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={() => { setShowForm(false); validation.reset(); }}><X size={19} /></button>
         <div className="modal-body">
@@ -1150,10 +1152,7 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
 
   return (
     <div className="editor-section">
-      <div className="docs-header prerequisite-header">
-        <div style={{ flex: 1 }}><h2>{t.prerequisites}</h2><p className="muted">{prerequisites.length} {t.prerequisites.toLowerCase()}</p></div>
-        <button className="outline-button" onClick={() => { validation.reset(); setError(null); setShowForm(true); }}><Plus size={16} />{t.addPrerequisite}</button>
-      </div>
+      <CourseSectionHeader title={t.prerequisites} description={`${prerequisites.length} ${t.prerequisites.toLowerCase()}`} action={<button className="outline-button" onClick={() => { validation.reset(); setError(null); setShowForm(true); }}><Plus size={16} />{t.addPrerequisite}</button>} />
       {showForm && createPortal(<div className="modal-backdrop" onClick={() => { setShowForm(false); validation.reset(); }}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={() => { setShowForm(false); validation.reset(); }}><X size={19} /></button>
         <div className="modal-body">
