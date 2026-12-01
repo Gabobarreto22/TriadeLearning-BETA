@@ -349,6 +349,18 @@ function VisualExample({ kind }: { kind: DocVisual }) {
           </div>
         </div>
       );
+    case 'exam-results-table':
+      return (
+        <div className="docs-visual">
+          <div className="docs-visual-label">Resultados globales de exámenes</div>
+          <div className="docs-mock-table">
+            <div className="docs-mock-table-header"><span>Empleado</span><span>Curso</span><span>Puntuación</span><span>Resultado</span></div>
+            <div className="docs-mock-table-row"><span>Juan Pérez</span><span>Seguridad Industrial</span><strong>92%</strong><span className="docs-mock-status completed">Aprobado</span></div>
+            <div className="docs-mock-table-row"><span>María Gómez</span><span>Emergencias</span><strong>80%</strong><span className="docs-mock-status pending">Reprobado</span></div>
+            <div className="docs-mock-table-row"><span>Carlos Ruiz</span><span>Mantenimiento Preventivo</span><strong>100%</strong><span className="docs-mock-status completed">Aprobado</span></div>
+          </div>
+        </div>
+      );
     case 'export-buttons':
       return (
         <div className="docs-visual">
