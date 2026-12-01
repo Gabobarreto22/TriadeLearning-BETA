@@ -554,6 +554,20 @@ select.auth-input{cursor:pointer;appearance:none;background-image:url("data:imag
 .admin-course-row strong{display:block;font:600 14px 'Manrope',sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-course-row small{font-size:12px;color:var(--muted)}
 .admin-course-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.course-management-list{display:flex;flex-direction:column;gap:14px}
+.course-management-rows{display:flex;flex-direction:column;gap:9px}
+.course-management-row{display:flex;align-items:center;gap:14px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);transition:border-color .16s,background .16s,box-shadow .16s,transform .16s}
+.course-management-row:hover{border-color:var(--line-2);background:var(--surface);box-shadow:0 5px 16px rgba(15,23,42,.045);transform:translateY(-1px)}
+.course-management-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(148,163,184,.16);border-radius:10px}
+.course-management-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+.course-management-copy>strong{overflow:hidden;color:var(--ink);font:700 14px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.course-management-meta{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.course-management-meta>span{display:inline-flex;align-items:center;gap:4px;line-height:1.35}
+.course-management-meta>span:not(.course-category-label)+span:not(.course-category-label){padding-left:7px;border-left:1px solid var(--line-2)}
+.course-management-meta svg{flex:0 0 auto;color:var(--muted-2)}
+.course-management-meta .course-category-label{max-width:min(360px,40vw);overflow:hidden;padding:3px 7px;border-radius:5px;background:var(--surface-3);color:var(--ink-2);text-overflow:ellipsis;white-space:nowrap}
+.course-management-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.course-management-actions .course-management-action{width:36px;height:36px}
 .module-list-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color .15s,background .15s}
 .module-list-row:hover{border-color:var(--line-2);background:var(--surface-2)}
 .module-list-type-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid color-mix(in srgb,var(--module-accent,#64748b) 20%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--module-accent,#64748b) 10%,var(--surface));color:var(--module-accent,#64748b)}
@@ -585,6 +599,7 @@ html.dark .course-management-action.action-delete:hover{border-color:rgba(248,11
 .notification-action.action-delete:hover{border-color:rgba(220,38,38,.16);background:rgba(220,38,38,.08);color:#b91c1c}
 html.dark .notification-action.action-delete:hover{border-color:rgba(248,113,113,.2);background:rgba(248,113,113,.14);color:#fca5a5}
 @media(max-width:540px){.module-list-row{gap:8px;padding:10px}.module-list-type-icon{flex-basis:38px;width:38px;height:38px}.module-list-title strong{font-size:13px}.module-list-actions{gap:0}.module-list-actions .icon-button{width:30px;height:30px}}
+@media(max-width:540px){.course-management-row{gap:9px;padding:10px}.course-management-icon{flex-basis:38px;width:38px;height:38px}.course-management-copy>strong{font-size:12px}.course-management-meta{gap:5px;font-size:10px}.course-management-meta .course-category-label{max-width:48vw}.course-management-actions{gap:0}.course-management-actions .course-management-action{width:30px;height:30px}}
 .assignment-list{display:flex;flex-direction:column;gap:8px}
 .course-assignment-row{display:flex;align-items:center;gap:13px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color .15s,background .15s}
 .course-assignment-row:hover{border-color:var(--line-2);background:var(--surface-2)}

@@ -178,21 +178,28 @@ export function CoursesModule({ t, courses, jobRoles, departments, profile, onRe
           <button className="primary-button courses-new-button" onClick={() => setEditingCourse({} as CourseWithRelations)}><Plus size={18} />{t.newCourse}</button>
         </div>
       </div>
-      <div className="section-card">
+      <div className="section-card course-management-list">
         {courses.length > 0 && <SearchBar value={search} onChange={setSearch} placeholder={`${t.search} ${t.courses.toLowerCase()}...`} />}
         {courses.length === 0 ? <div className="empty-state"><BookOpen size={30} /><h3>{t.noCourses}</h3>
           <button className="primary-button" onClick={() => setEditingCourse({} as CourseWithRelations)} style={{ marginTop: 16 }}><Plus size={18} />{t.newCourse}</button></div> :
-          <PaginatedList items={filterByText(courses, search, (c) => [c.title, c.category])}>{(pageCourses) => <div className="admin-list-stack">{pageCourses.map((c) => {
+          <PaginatedList items={filterByText(courses, search, (c) => [c.title, c.category])}>{(pageCourses) => <div className="course-management-rows">{pageCourses.map((c) => {
             const Icon = getIcon(c.icon_name);
             return (
-              <div key={c.id} className="admin-course-row">
-                <div className={`course-icon ${c.accent}`}><Icon size={20} /></div>
-                <div className="course-row-info"><strong>{c.title}</strong><small>{c.category} · {c.modules.length} {t.modulesLabel} · {c.assignments.length} {t.assignedRole}s</small></div>
-                <div className="admin-course-actions">
+              <article key={c.id} className="course-management-row">
+                <div className={`course-management-icon course-icon ${c.accent}`}><Icon size={20} /></div>
+                <div className="course-management-copy">
+                  <strong>{c.title}</strong>
+                  <div className="course-management-meta">
+                    {c.category && <span className="course-category-label">{c.category}</span>}
+                    <span><BookOpen size={13} />{c.modules.length} {t.modulesLabel}</span>
+                    <span><Users size={13} />{c.assignments.length} {t.assignedRole}s</span>
+                  </div>
+                </div>
+                <div className="course-management-actions">
                   <button className="icon-button course-management-action action-edit" onClick={() => setEditingCourse(c)} title="Configurar curso" aria-label={`Configurar ${c.title}`}><Settings size={16} /></button>
                   <button className="icon-button course-management-action action-delete" onClick={() => setDeleteConfirm(c.id)} title={t.delete} aria-label={`${t.delete}: ${c.title}`}><Trash2 size={16} /></button>
                 </div>
-              </div>
+              </article>
             );
           })}</div>}</PaginatedList>}
       </div>
