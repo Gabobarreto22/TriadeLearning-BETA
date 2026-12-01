@@ -627,10 +627,10 @@ function EmployeesTab({ t, team, totalCount, jobRoles, departments, onRefresh }:
             </div>
             <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
             <div className="admin-course-actions" onClick={(e) => e.stopPropagation()}>
-              <button className="icon-button" onClick={() => setSelectedEmployee(m)} title="Ver resumen"><Users size={16} /></button>
-              <button className="icon-button" onClick={() => startEdit(m)} title={t.editUser}><Settings size={16} /></button>
-              <button className="icon-button" onClick={() => setChangeRoleUser(m)} title={t.changeRole}><Briefcase size={16} /></button>
-              <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
+              <button className="icon-button action-button action-view" onClick={() => setSelectedEmployee(m)} title="Ver resumen"><Users size={16} /></button>
+              <button className="icon-button action-button action-edit" onClick={() => startEdit(m)} title={t.editUser}><Settings size={16} /></button>
+              <button className="icon-button action-button action-role" onClick={() => setChangeRoleUser(m)} title={t.changeRole}><Briefcase size={16} /></button>
+              <button className={`icon-button action-button ${m.is_active ? 'action-disable' : 'action-enable'}`} onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
             </div>
           </div>
       ))}</div>}</PaginatedList>}
@@ -797,8 +797,8 @@ function AdminsTab({ t, team, totalCount, onRefresh }: {
             <span className="team-role-badge admin">{t.admin}</span>
             <span className={`status-badge ${m.is_active ? 'active' : 'inactive'}`}>{m.is_active ? t.active : t.inactive}</span>
             <div className="admin-course-actions">
-              <button className="icon-button" onClick={() => startEdit(m)} title={t.editAdmin}><Settings size={16} /></button>
-              <button className="icon-button" onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
+              <button className="icon-button action-button action-edit" onClick={() => startEdit(m)} title={t.editAdmin}><Settings size={16} /></button>
+              <button className={`icon-button action-button ${m.is_active ? 'action-disable' : 'action-enable'}`} onClick={() => (m.is_active ? setDisableConfirm(m) : handleToggleStatus(m))} title={m.is_active ? t.disableUser : t.enableUser}><Power size={16} /></button>
             </div>
           </div>
       ))}</div>}</PaginatedList>}
@@ -848,7 +848,7 @@ function DepartmentsTab({ t, departments, totalCount, onRefresh }: {
     <div className="section-card">
       <div className="section-title">
         <div><h2>{t.personnelTabs.departments}</h2><p className="muted">{departments.length} de {totalCount} {t.department.toLowerCase()}s</p></div>
-        <button className="primary-button" style={{ minHeight: 40, padding: '10px 14px', fontSize: 11 }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newDepartment}</button>
+        <button className="primary-button" onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newDepartment}</button>
       </div>
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={resetForm}><X size={19} /></button>
@@ -881,8 +881,8 @@ function DepartmentsTab({ t, departments, totalCount, onRefresh }: {
           <div><strong>{d.name}</strong><small>{d.code}{d.description ? ` · ${d.description}` : ''}</small></div>
           <span className={`status-badge ${d.is_active ? 'active' : 'inactive'}`}>{d.is_active ? t.active : t.inactive}</span>
           <div className="admin-course-actions">
-            <button className="icon-button" onClick={() => { setEditingId(d.id); setName(d.name); setCode(d.code); setDescription(d.description); setShowForm(true); }}><Settings size={16} /></button>
-            <button className="icon-button" onClick={() => setDeleteConfirm(d.id)}><Trash2 size={16} /></button>
+            <button className="icon-button action-button action-edit" onClick={() => { setEditingId(d.id); setName(d.name); setCode(d.code); setDescription(d.description); setShowForm(true); }} title={t.editDepartment}><Settings size={16} /></button>
+            <button className="icon-button action-button action-delete" onClick={() => setDeleteConfirm(d.id)} title={t.deleteDeptConfirm}><Trash2 size={16} /></button>
           </div>
         </div>
       ))}</div>}</PaginatedList>}
@@ -937,7 +937,7 @@ function RolesTab({ t, jobRoles, totalCount, departments, courses, onRefresh }: 
     <div className="section-card">
       <div className="section-title">
         <div><h2>{t.personnelTabs.roles}</h2><p className="muted">{jobRoles.length} de {totalCount} {t.totalRolesLower}</p></div>
-        <button className="primary-button" style={{ minHeight: 40, padding: '10px 14px', fontSize: 11 }} onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newRole}</button>
+        <button className="primary-button" onClick={() => { resetForm(); setShowForm(true); }}><Plus size={16} />{t.newRole}</button>
       </div>
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={resetForm}><X size={19} /></button>
@@ -987,8 +987,8 @@ function RolesTab({ t, jobRoles, totalCount, departments, courses, onRefresh }: 
           <span className="team-role-badge">{getCourseCount(r.id)} {t.assignedCourses.toLowerCase()}</span>
           <span className={`status-badge ${r.is_active ? 'active' : 'inactive'}`}>{r.is_active ? t.active : t.inactive}</span>
           <div className="admin-course-actions">
-            <button className="icon-button" onClick={() => { setEditingId(r.id); setName(r.name); setDescription(r.description); setDeptId(r.department_id ?? ''); setShowForm(true); }}><Settings size={16} /></button>
-            <button className="icon-button" onClick={() => setDeleteConfirm(r.id)}><Trash2 size={16} /></button>
+            <button className="icon-button action-button action-edit" onClick={() => { setEditingId(r.id); setName(r.name); setDescription(r.description); setDeptId(r.department_id ?? ''); setShowForm(true); }} title={t.editRole}><Settings size={16} /></button>
+            <button className="icon-button action-button action-delete" onClick={() => setDeleteConfirm(r.id)} title={t.deleteRoleConfirm}><Trash2 size={16} /></button>
           </div>
         </div>
       ))}</div>}</PaginatedList>}

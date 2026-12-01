@@ -659,6 +659,17 @@ html.dark .form-actions-row .primary-button:active{background:#ffffff !important
 /* TEAM TABLE */
 .team-table{display:flex;flex-direction:column}
 .team-table .admin-team-row{padding:14px 0}
+.team-table .action-button{width:36px;height:36px;border:1px solid transparent;border-radius:8px;color:var(--muted);transition:color .15s,background .15s,border-color .15s,box-shadow .15s}
+.team-table .action-button:hover{transform:translateY(-1px)}
+.team-table .action-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.team-table .action-view:hover,.team-table .action-edit:hover{border-color:rgba(37,99,235,.16);background:rgba(37,99,235,.09);color:#1d4ed8}
+.team-table .action-role:hover{border-color:rgba(13,148,136,.18);background:rgba(13,148,136,.09);color:#0f766e}
+.team-table .action-enable:hover{border-color:rgba(5,150,105,.18);background:rgba(5,150,105,.09);color:#047857}
+.team-table .action-disable:hover,.team-table .action-delete:hover{border-color:rgba(220,38,38,.16);background:rgba(220,38,38,.08);color:#b91c1c}
+html.dark .team-table .action-view:hover,html.dark .team-table .action-edit:hover{background:rgba(96,165,250,.14);color:#93c5fd}
+html.dark .team-table .action-role:hover{background:rgba(45,212,191,.14);color:#5eead4}
+html.dark .team-table .action-enable:hover{background:rgba(52,211,153,.14);color:#6ee7b7}
+html.dark .team-table .action-disable:hover,html.dark .team-table .action-delete:hover{background:rgba(248,113,113,.14);color:#fca5a5}
 @media(max-width:560px){.data-pagination{justify-content:center}.data-pagination-summary{width:100%;text-align:center}.data-pagination-size{margin-right:auto}}
 
 /* PLAYER VIDEO ELEMENT */
