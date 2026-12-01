@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, Star, Upload, Loader2, Pencil, Presentation, Clock, Eye } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Award, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, Upload, Loader2, Pencil, Presentation, Clock, Eye } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -903,27 +903,40 @@ function ExamsTab({ t, courseId, modules, questions, onRefresh }: {
 
   return (
     <div className="editor-section">
-      <div className="section-title"><div><h2>{t.exams}</h2><p className="muted">{questions.length} preguntas</p></div></div>
+      <div className="exam-overview-heading">
+        <div><p className="eyebrow">EVALUACIONES DEL CURSO</p><h2>{t.exams}</h2></div>
+        <span className="exam-total-count"><FileText size={14} />{questions.length} {questions.length === 1 ? 'pregunta' : 'preguntas'}</span>
+      </div>
 
       {examGroups.map((exam) => (
-        <div key={exam.id} style={{ marginBottom: 24 }}>
-          <div className="section-title" style={{ marginBottom: 12 }}>
-            <div><h3 style={{ margin: 0 }}>{exam.label}</h3><p className="muted">{exam.questions.length} preguntas</p></div>
-            <button className="outline-button" onClick={() => openNewQuestion(exam.moduleId)}><Plus size={16} />{t.addQuestion}</button>
+        <section key={exam.id} className={`exam-group${exam.moduleId === null ? ' exam-group-final' : ''}`}>
+          <div className="exam-group-header">
+            <div className={`exam-group-icon${exam.moduleId === null ? ' final' : ''}`}>
+              {exam.moduleId === null ? <Award size={18} /> : <BookOpen size={18} />}
+            </div>
+            <div className="exam-group-heading-copy">
+              <span className="exam-group-kicker">{exam.moduleId === null ? 'EVALUACIÓN GENERAL' : 'EVALUACIÓN POR MÓDULO'}</span>
+              <h3>{exam.label}</h3>
+              <span className="exam-group-count">{exam.questions.length} {exam.questions.length === 1 ? 'pregunta' : 'preguntas'}</span>
+            </div>
+            <button className="outline-button exam-add-question" onClick={() => openNewQuestion(exam.moduleId)}><Plus size={16} />{t.addQuestion}</button>
           </div>
 
-          {exam.questions.length === 0 ? <p className="muted" style={{ padding: '20px 0' }}>{t.noData}</p> :
-            <PaginatedList items={exam.questions}>{(pageQuestions, firstItemIndex) => <div className="admin-list-stack">{pageQuestions.map((q, i) => (
-              <div key={q.id} className="admin-course-row">
-                <div className="course-icon gray-2"><Star size={16} /></div>
-                <div className="course-row-info"><strong>{firstItemIndex + i + 1}. {q.question}</strong><small>{q.options.length} {t.options.toLowerCase()} · {q.difficulty} · {q.points} {t.pointsLabel.toLowerCase()}</small></div>
-                <div className="admin-course-actions">
-                  <button className="icon-button" onClick={() => openEdit(q)} title="Editar"><Pencil size={16} /></button>
-                  <button className="icon-button" onClick={() => setDeleteConfirm(q.id)}><Trash2 size={16} /></button>
+          {exam.questions.length === 0 ? <div className="exam-empty-state"><FileText size={17} /><span>{t.noData}</span></div> :
+            <PaginatedList items={exam.questions}>{(pageQuestions, firstItemIndex) => <div className="exam-question-list">{pageQuestions.map((q, i) => (
+              <div key={q.id} className="exam-question-row">
+                <span className="exam-question-number">{String(firstItemIndex + i + 1).padStart(2, '0')}</span>
+                <div className="exam-question-copy">
+                  <strong>{q.question}</strong>
+                  <span>{q.options.length} {t.options.toLowerCase()} <i /> {q.difficulty === 'easy' ? t.easy : q.difficulty === 'hard' ? t.hard : t.medium} <i /> {q.points} {t.pointsLabel.toLowerCase()}</span>
+                </div>
+                <div className="exam-question-actions">
+                  <button className="icon-button" onClick={() => openEdit(q)} title="Editar" aria-label={`Editar pregunta: ${q.question}`}><Pencil size={16} /></button>
+                  <button className="icon-button" onClick={() => setDeleteConfirm(q.id)} title="Eliminar" aria-label={`Eliminar pregunta: ${q.question}`}><Trash2 size={16} /></button>
                 </div>
               </div>
             ))}</div>}</PaginatedList>}
-        </div>
+        </section>
       ))}
 
       {showForm && createPortal(<div className="modal-backdrop" onClick={resetForm}><div className="course-modal" onClick={(e) => e.stopPropagation()}>

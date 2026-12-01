@@ -412,6 +412,33 @@ html.dark .report-preview-frame{background:#0b0f17}
 .exam-type-icon{height:34px;width:34px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;background:var(--surface-3);color:var(--ink-2)}
 .exam-type-icon.direct{background:var(--surface-3);color:var(--ink-2)}
 .exam-type-icon.course{background:var(--surface-3);color:var(--ink-2)}
+.exam-overview-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.exam-overview-heading .eyebrow{margin:0 0 3px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em}
+.exam-overview-heading h2{margin:0;color:var(--ink);font:700 20px 'Manrope',sans-serif}
+.exam-total-count{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink-2);font-size:11px;font-weight:700;white-space:nowrap}
+.exam-group{overflow:hidden;margin:0 0 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.exam-group-header{display:flex;align-items:center;gap:12px;min-height:82px;padding:14px 16px;background:var(--surface-2)}
+.exam-group-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(37,99,235,.16);border-radius:9px;background:rgba(37,99,235,.08);color:#2563eb}
+.exam-group-icon.final{border-color:rgba(5,150,105,.18);background:rgba(5,150,105,.09);color:#059669}
+.exam-group-heading-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.exam-group-kicker{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.08em}
+.exam-group-heading-copy h3{overflow:hidden;margin:0;color:var(--ink);font:700 14px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.exam-group-count{color:var(--muted);font-size:11px}
+.exam-add-question{flex:0 0 auto;min-height:36px;padding:7px 11px;font-size:11px}
+.exam-question-list{padding:0 16px}
+.exam-question-row{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 0;border-bottom:1px solid var(--line)}
+.exam-question-row:last-child{border-bottom:0}
+.exam-question-number{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:7px;background:var(--surface-3);color:var(--ink-2);font:700 10px 'Manrope',sans-serif;font-variant-numeric:tabular-nums}
+.exam-question-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.exam-question-copy strong{overflow:hidden;color:var(--ink);font:600 12px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.exam-question-copy>span{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.exam-question-copy i{width:3px;height:3px;border-radius:50%;background:var(--muted-2)}
+.exam-question-actions{display:flex;flex:0 0 auto;align-items:center;gap:2px}
+.exam-question-actions .icon-button{width:32px;height:32px;border-radius:7px;color:var(--muted)}
+.exam-question-actions .icon-button:hover{background:var(--surface-3);color:var(--ink)}
+.exam-empty-state{display:flex;align-items:center;gap:9px;padding:18px 16px;color:var(--muted);font-size:12px}
+.exam-empty-state svg{color:var(--muted-2)}
+@media(max-width:540px){.exam-overview-heading{align-items:flex-start}.exam-group-header{gap:9px;padding:12px}.exam-group-icon{flex-basis:36px;width:36px;height:36px}.exam-add-question{padding:6px 8px;font-size:10px}.exam-question-list{padding:0 12px}.exam-question-row{gap:8px}.exam-question-number{flex-basis:26px;width:26px;height:26px}.exam-question-actions .icon-button{width:28px;height:28px}}
 .exam-badge{display:flex;align-items:center;gap:5px;font:700 10px 'Manrope',sans-serif;padding:5px 9px;border-radius:6px;white-space:nowrap}
 .exam-badge.passed{background:var(--surface-3);color:var(--ink-2)}
 .exam-badge.locked{background:var(--surface-2);color:var(--muted-2)}
