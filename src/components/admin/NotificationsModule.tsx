@@ -221,7 +221,7 @@ export function NotificationsModule({ t, data, onRefresh }: { t: AdminStrings; d
              <div className={`course-icon ${n.type === 'warning' ? 'gray-3' : 'gray-1'}`}>{typeIcon(n.type)}</div>
              <div className="course-row-info"><strong>{n.title}</strong><small>{n.user?.full_name ?? '—'} · {n.message}</small></div>
              <span className={`status-badge ${n.is_read ? 'active' : 'inactive'}`}>{n.is_read ? t.read : t.unread}</span>
-             <div className="admin-course-actions"><button className="icon-button" onClick={() => setDeleteConfirm(n.id)}><Trash2 size={16} /></button></div>
+             <div className="admin-course-actions notification-actions"><button className="icon-button notification-action action-delete" onClick={() => setDeleteConfirm(n.id)} title={t.delete} aria-label={`${t.delete}: ${n.title}`}><Trash2 size={16} /></button></div>
            </div>
          ))}</div>}</PaginatedList>}
       </div>
