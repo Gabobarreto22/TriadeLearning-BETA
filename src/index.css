@@ -1294,6 +1294,17 @@ html.dark .docs-example{border-left-color:var(--ink)}
 .docs-mock-status.in-progress{background:#dbeafe;color:#2563eb}
 .docs-mock-status.completed{background:#d1fae5;color:#059669}
 .docs-mock-status.pending{background:#f3f4f6;color:#6b7280}
+.docs-mock-status.failed{background:#fee2e2;color:#dc2626}
+.exam-results-table .docs-mock-table-header,.exam-results-table .docs-mock-table-row{grid-template-columns:minmax(120px,1.1fr) minmax(150px,1.6fr) minmax(110px,1fr) minmax(90px,.75fr)}
+.exam-results-table .worker-exam-result-header{grid-template-columns:minmax(180px,1.6fr) minmax(120px,1fr) minmax(90px,.75fr)}
+.exam-results-table .worker-exam-result-row{grid-template-columns:minmax(180px,1.6fr) minmax(120px,1fr) minmax(90px,.75fr)}
+.exam-result-score{display:grid;min-width:0;gap:6px}
+.exam-result-score strong{font-size:11px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.exam-result-score .docs-mock-bar-track{width:100%;min-width:48px}
+.exam-result-list-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.exam-result-list-copy strong{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.exam-result-list-copy small{color:var(--muted);font-size:10px}
+@media(max-width:600px){.exam-results-table .docs-mock-table-header,.exam-results-table .docs-mock-table-row{grid-template-columns:minmax(100px,1fr) minmax(110px,1fr)}.exam-results-table .docs-mock-table-header span:nth-child(2),.exam-results-table .docs-mock-table-header span:nth-child(4),.exam-results-table .docs-mock-table-row>span:nth-child(2),.exam-results-table .docs-mock-table-row>span:nth-child(4){display:none}.exam-results-table .docs-mock-table-header span:nth-child(3){display:block}.exam-results-table .docs-mock-table-row>div{grid-column:2;grid-row:1}.exam-results-table .worker-exam-result-header,.exam-results-table .worker-exam-result-row{grid-template-columns:minmax(100px,1fr) minmax(100px,1fr)}.exam-results-table .worker-exam-result-row>span:nth-child(3){display:none}.exam-results-table .worker-exam-result-row>div{grid-column:2;grid-row:1}}
 .docs-mock-export{display:flex;gap:10px}
 .docs-mock-export-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;cursor:default}
 .docs-mock-export-btn svg{color:var(--ink-2)}

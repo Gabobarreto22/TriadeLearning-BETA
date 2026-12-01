@@ -149,15 +149,17 @@ export function ExamResultsModule({ t, data }: { t: AdminStrings; data: AdminDat
                   <span className="meta-tag">{allAttempts.length} {t.totalExams.toLowerCase()}</span>
                 </div>
                 {allAttempts.length === 0 ? <p className="muted">{t.noData}</p> : (
-                  <PaginatedList items={allAttempts}>{(pageAttempts) => <div className="admin-list-stack">
+                  <PaginatedList items={allAttempts}>{(pageAttempts) => <div className="docs-mock-table exam-results-table">
+                    <div className="docs-mock-table-header"><span>{t.user}</span><span>{t.courseName}</span><span>{t.avgScore}</span><span>{t.status}</span></div>
                     {pageAttempts.map((attempt, index) => (
-                      <div key={index} className="admin-course-row">
-                        <div className="course-icon gray-2"><FileText size={18} /></div>
-                        <div className="course-row-info">
-                          <strong>{attempt.userName}</strong>
-                          <small>{attempt.courseTitle} · {attempt.score !== null ? `${attempt.score}%` : '—'}</small>
+                      <div key={index} className="docs-mock-table-row">
+                        <span>{attempt.userName}</span>
+                        <span>{attempt.courseTitle}</span>
+                        <div className="exam-result-score">
+                          <strong>{attempt.score !== null ? `${attempt.score}%` : '—'}</strong>
+                          {attempt.score !== null && <div className="docs-mock-bar-track small"><div className={`docs-mock-bar-fill ${attempt.passed ? 'green' : 'red'}`} style={{ width: `${Math.max(0, Math.min(100, attempt.score))}%` }} /></div>}
                         </div>
-                        <span className={`status-badge ${attempt.passed ? 'active' : 'inactive'}`}>{attempt.passed ? t.passed : t.failed}</span>
+                        <span className={`docs-mock-status ${attempt.passed ? 'completed' : 'failed'}`}>{attempt.passed ? t.passed : t.failed}</span>
                       </div>
                     ))}
                   </div>}</PaginatedList>
@@ -170,15 +172,15 @@ export function ExamResultsModule({ t, data }: { t: AdminStrings; data: AdminDat
                   <span className="meta-tag">{completedCourses.length} {t.completed.toLowerCase()}</span>
                 </div>
                 {completedCourses.length === 0 ? <p className="muted">{t.noData}</p> : (
-                  <PaginatedList items={completedCourses}>{(pageCompletedCourses) => <div className="admin-list-stack">
+                  <PaginatedList items={completedCourses}>{(pageCompletedCourses) => <div className="docs-mock-list">
                     {pageCompletedCourses.map((requirement) => (
-                      <div key={requirement.id} className="admin-course-row">
-                        <div className="course-icon gray-2"><FileText size={18} /></div>
-                        <div className="course-row-info">
+                      <div key={requirement.id} className="docs-mock-row">
+                        <div className="docs-mock-course-icon green"><FileText size={17} /></div>
+                        <div className="exam-result-list-copy">
                           <strong>{requirement.course?.title ?? 'Curso sin nombre'}</strong>
                           <small>{requirement.completed_at ? new Date(requirement.completed_at).toLocaleDateString() : '—'}</small>
                         </div>
-                        <span className="status-badge active">{t.completed}</span>
+                        <span className="docs-mock-status completed">{t.completed}</span>
                       </div>
                     ))}
                   </div>}</PaginatedList>
@@ -188,12 +190,16 @@ export function ExamResultsModule({ t, data }: { t: AdminStrings; data: AdminDat
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
                       <strong>{t.examResults}</strong><span className="meta-tag">{workerAttempts.length} {t.totalExams.toLowerCase()}</span>
                     </div>
-                    <PaginatedList items={workerAttempts}>{(pageWorkerAttempts) => <div className="admin-list-stack">
+                    <PaginatedList items={workerAttempts}>{(pageWorkerAttempts) => <div className="docs-mock-table exam-results-table">
+                      <div className="docs-mock-table-header worker-exam-result-header"><span>{t.courseName}</span><span>{t.avgScore}</span><span>{t.status}</span></div>
                       {pageWorkerAttempts.map((attempt, index) => (
-                        <div key={index} className="admin-course-row">
-                          <div className="course-icon gray-2">{attempt.passed ? <FileText size={18} /> : <AlertCircle size={18} />}</div>
-                          <div className="course-row-info"><strong>{attempt.courseTitle}</strong><small>{attempt.score !== null ? `${attempt.score}%` : '—'}</small></div>
-                          <span className={`status-badge ${attempt.passed ? 'active' : 'inactive'}`}>{attempt.passed ? t.passed : t.failed}</span>
+                        <div key={index} className="docs-mock-table-row worker-exam-result-row">
+                          <span>{attempt.courseTitle}</span>
+                          <div className="exam-result-score">
+                            <strong>{attempt.score !== null ? `${attempt.score}%` : '—'}</strong>
+                            {attempt.score !== null && <div className="docs-mock-bar-track small"><div className={`docs-mock-bar-fill ${attempt.passed ? 'green' : 'red'}`} style={{ width: `${Math.max(0, Math.min(100, attempt.score))}%` }} /></div>}
+                          </div>
+                          <span className={`docs-mock-status ${attempt.passed ? 'completed' : 'failed'}`}>{attempt.passed ? t.passed : t.failed}</span>
                         </div>
                       ))}
                     </div>}</PaginatedList>
@@ -204,12 +210,12 @@ export function ExamResultsModule({ t, data }: { t: AdminStrings; data: AdminDat
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
                       <strong>{t.failed}</strong><span className="meta-tag">{employeeFailedAttempts.reduce((total, item) => total + item.failedAttempts.length, 0)}</span>
                     </div>
-                    <PaginatedList items={employeeFailedAttempts}>{(pageFailed) => <div className="admin-list-stack">
+                    <PaginatedList items={employeeFailedAttempts}>{(pageFailed) => <div className="docs-mock-list">
                       {pageFailed.map((item) => (
-                        <div key={item.id} className="admin-course-row">
-                          <div className="course-icon gray-2"><AlertCircle size={18} /></div>
-                          <div className="course-row-info"><strong>{item.courseTitle}</strong><small>{item.failedAttempts.length} {t.failed.toLowerCase()}</small></div>
-                          <span className="status-badge inactive">{item.failedAttempts.length}</span>
+                        <div key={item.id} className="docs-mock-row">
+                          <div className="docs-mock-course-icon orange"><AlertCircle size={17} /></div>
+                          <div className="exam-result-list-copy"><strong>{item.courseTitle}</strong><small>{item.failedAttempts.length} {t.failed.toLowerCase()}</small></div>
+                          <span className="docs-mock-status failed">{item.failedAttempts.length}</span>
                         </div>
                       ))}
                     </div>}</PaginatedList>
