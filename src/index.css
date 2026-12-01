@@ -222,6 +222,26 @@ html.dark .quick-link-card:hover,html.dark .report-card:hover{box-shadow:0 8px 2
 .banner-line{height:34px;width:1px;background:var(--muted);margin-left:auto}
 .banner-stat{min-width:80px}
 .banner-stat strong{font-size:20px}
+.certificate-record-list{display:flex;flex-direction:column;gap:8px}
+.certificate-record-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);transition:border-color .15s,background .15s,box-shadow .15s}
+.certificate-record-row:hover{border-color:var(--line-2);background:var(--surface);box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.certificate-record-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(37,99,235,.14);border-radius:9px;background:rgba(37,99,235,.08);color:#2563eb}
+.certificate-record-icon.role{border-color:rgba(5,150,105,.16);background:rgba(5,150,105,.08);color:#047857}
+.certificate-record-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.certificate-record-copy strong{overflow:hidden;color:var(--ink);font:700 12px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.certificate-record-person,.certificate-record-course{overflow:hidden;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.certificate-record-course{color:var(--ink-2)}
+.certificate-record-actions{display:flex;flex:0 0 auto;align-items:center;gap:12px}
+.certificate-preview-button{min-height:36px;padding:7px 10px;font-size:10px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.certificate-preview-button:hover{border-color:rgba(37,99,235,.28);background:rgba(37,99,235,.07);color:#1d4ed8}
+.certificate-preview-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.certificate-record-date{min-width:76px;color:var(--ink);font:700 10px 'Manrope',sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.role-certificate-row>.status-badge{flex:0 0 auto}
+html.dark .certificate-record-icon{border-color:rgba(96,165,250,.2);background:rgba(96,165,250,.13);color:#93c5fd}
+html.dark .certificate-record-icon.role{border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.12);color:#6ee7b7}
+html.dark .certificate-preview-button:hover{border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.14);color:#93c5fd}
+@media(max-width:620px){.certificate-record-row{align-items:flex-start;gap:9px;padding:10px}.certificate-record-icon{flex-basis:36px;width:36px;height:36px}.certificate-record-copy{padding-top:2px}.certificate-record-actions{align-items:flex-end;flex-direction:column-reverse;gap:6px}.certificate-preview-button{min-height:32px;padding:6px 8px;font-size:9px}.certificate-record-date{min-width:0;font-size:9px}.role-certificate-row>.status-badge{align-self:center}}
+@media(max-width:420px){.certificate-record-row{flex-wrap:wrap}.certificate-record-copy{flex-basis:calc(100% - 50px)}.certificate-record-actions{width:100%;margin-left:45px;align-items:center;flex-direction:row;justify-content:space-between}.role-certificate-row>.status-badge{margin-left:auto}}
 .certificate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 .certificate-card{border:1px solid var(--line);background:var(--surface);border-radius:12px;overflow:hidden}
 .certificate-art{height:205px;background:var(--surface-3);color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center;border-bottom:1px solid var(--line)}

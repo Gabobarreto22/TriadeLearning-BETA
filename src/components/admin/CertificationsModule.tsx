@@ -129,13 +129,19 @@ export function CertificationsModule({ t, data }: { t: AdminStrings; data: Admin
             </div>
           </div>
           {filteredCertificates.length === 0 ? <div className="empty-state"><Award size={30} /><h3>{t.noCertificates}</h3></div> :
-           <PaginatedList items={filteredCertificates}>{(pageCertificates) => <div className="admin-list-stack">{pageCertificates.map((c) => (
-             <div key={c.id} className="admin-course-row">
-               <div className="course-icon gray-3"><Award size={20} /></div>
-               <div><strong>{c.certificate_number}</strong><small>{c.user_course_requirement?.user?.full_name ?? '—'} · {c.user_course_requirement?.course?.title ?? '—'}</small></div>
-               <button className="outline-button" style={{ minHeight: 36, padding: '8px 12px', fontSize: 11 }} onClick={() => setPreviewCert(c)}><FileText size={16} />Ver certificado</button>
-               <span className="status-badge active">{c.issue_date}</span>
-             </div>
+           <PaginatedList items={filteredCertificates}>{(pageCertificates) => <div className="certificate-record-list">{pageCertificates.map((c) => (
+             <article key={c.id} className="certificate-record-row">
+               <div className="certificate-record-icon"><Award size={19} /></div>
+               <div className="certificate-record-copy">
+                 <strong>{c.certificate_number}</strong>
+                 <span className="certificate-record-person">{c.user_course_requirement?.user?.full_name ?? '—'}</span>
+                 <span className="certificate-record-course">{c.user_course_requirement?.course?.title ?? '—'}</span>
+               </div>
+               <div className="certificate-record-actions">
+                 <button className="outline-button certificate-preview-button" onClick={() => setPreviewCert(c)} aria-label={`Ver certificado ${c.certificate_number}`}><FileText size={15} />Ver certificado</button>
+                 <time className="certificate-record-date" dateTime={c.issue_date}>{c.issue_date}</time>
+               </div>
+             </article>
            ))}</div>}</PaginatedList>}
         </div>
         <div className="section-card">
@@ -154,12 +160,16 @@ export function CertificationsModule({ t, data }: { t: AdminStrings; data: Admin
             <FilterSelect label="Estado" value={roleStatus} onChange={setRoleStatus} placeholder="Todos los estados" options={statusOptions} />
           </div>
           {filteredRoleCertifications.length === 0 ? <div className="empty-state"><ShieldCheck size={30} /><h3>{t.noData}</h3></div> :
-           <PaginatedList items={filteredRoleCertifications}>{(pageRoleCertifications) => <div className="admin-list-stack">{pageRoleCertifications.map((rc) => (
-             <div key={rc.id} className="admin-course-row">
-               <div className="course-icon gray-2"><ShieldCheck size={20} /></div>
-               <div><strong>{rc.user?.full_name ?? '—'}</strong><small>{rc.job_role?.name ?? '—'} · {rc.certified_at?.slice(0, 10)}</small></div>
+           <PaginatedList items={filteredRoleCertifications}>{(pageRoleCertifications) => <div className="certificate-record-list">{pageRoleCertifications.map((rc) => (
+             <article key={rc.id} className="certificate-record-row role-certificate-row">
+               <div className="certificate-record-icon role"><ShieldCheck size={19} /></div>
+               <div className="certificate-record-copy">
+                 <strong>{rc.user?.full_name ?? '—'}</strong>
+                 <span className="certificate-record-person">{rc.job_role?.name ?? '—'}</span>
+                 <span className="certificate-record-course">{rc.certified_at?.slice(0, 10) ?? '—'}</span>
+               </div>
                <span className={`status-badge ${rc.is_valid ? 'active' : 'inactive'}`}>{rc.is_valid ? t.valid : t.expired}</span>
-             </div>
+             </article>
            ))}</div>}</PaginatedList>}
         </div>
       </div>
