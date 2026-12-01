@@ -1150,8 +1150,7 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
 
   return (
     <div className="editor-section">
-      <div className="docs-header">
-        <div className="docs-header-icon"><Check size={20} /></div>
+      <div className="docs-header prerequisite-header">
         <div style={{ flex: 1 }}><h2>{t.prerequisites}</h2><p className="muted">{prerequisites.length} {t.prerequisites.toLowerCase()}</p></div>
         <button className="outline-button" onClick={() => { validation.reset(); setError(null); setShowForm(true); }}><Plus size={16} />{t.addPrerequisite}</button>
       </div>
@@ -1200,10 +1199,11 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
       </div></div>, document.body)}
 
       {prerequisites.length === 0 ? <p className="muted" style={{ padding: '20px 0' }}>{t.noPrerequisites}</p> :
-      <PaginatedList items={prerequisites}>{(pagePrerequisites) => <div className="docs-sections">{pagePrerequisites.map((p) => (
-         <article key={p.id} className="docs-article" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-           <div style={{ flex: 1, minWidth: 0 }}><h3>{getCourseTitle(p.prerequisite_course_id)}</h3><p>{p.is_mandatory ? t.mandatory : t.optional}</p></div>
-           <button className="icon-button" onClick={() => setDeleteConfirm(p.id)}><Trash2 size={16} /></button>
+      <PaginatedList items={prerequisites}>{(pagePrerequisites, firstItemIndex) => <div className="prerequisite-list">{pagePrerequisites.map((p, index) => (
+         <article key={p.id} className="prerequisite-row">
+           <span className="prerequisite-order">{String(firstItemIndex + index + 1).padStart(2, '0')}</span>
+           <div className="prerequisite-row-content"><strong>{getCourseTitle(p.prerequisite_course_id)}</strong><span className={`prerequisite-status${p.is_mandatory ? ' mandatory' : ''}`}>{p.is_mandatory ? t.mandatory : t.optional}</span></div>
+           <button className="icon-button prerequisite-remove" onClick={() => setDeleteConfirm(p.id)} title={t.delete} aria-label={`${t.delete}: ${getCourseTitle(p.prerequisite_course_id)}`}><Trash2 size={16} /></button>
          </article>
       ))}</div>}</PaginatedList>}
     </div>

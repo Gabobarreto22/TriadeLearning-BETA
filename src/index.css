@@ -1029,6 +1029,19 @@ html.dark .help-tooltip{background:var(--surface);border-color:var(--line);box-s
 .docs-content{min-width:0}
 .docs-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
 .docs-header-icon{height:42px;width:42px;border-radius:11px;display:grid;place-items:center;background:var(--surface-3);color:var(--ink-2);flex-shrink:0}
+.prerequisite-header{align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.prerequisite-list{display:flex;flex-direction:column;gap:8px}
+.prerequisite-row{display:flex;align-items:center;gap:13px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color .15s,background .15s}
+.prerequisite-row:hover{border-color:var(--line-2);background:var(--surface-2)}
+.prerequisite-order{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:var(--surface-3);color:var(--muted);font:700 10px 'Manrope',sans-serif;font-variant-numeric:tabular-nums}
+.prerequisite-row-content{display:flex;flex:1;min-width:0;align-items:center;justify-content:space-between;gap:14px}
+.prerequisite-row-content strong{overflow:hidden;color:var(--ink);font:700 13px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.prerequisite-status{flex:0 0 auto;padding:4px 8px;border-radius:5px;background:var(--surface-3);color:var(--muted);font:700 10px 'Manrope',sans-serif}
+.prerequisite-status.mandatory{background:rgba(5,150,105,.09);color:#047857}
+.prerequisite-remove{flex:0 0 auto;width:34px;height:34px;border-radius:7px;color:var(--muted)}
+.prerequisite-remove:hover{background:rgba(220,38,38,.08);color:#dc2626}
+html.dark .prerequisite-status.mandatory{background:rgba(52,211,153,.12);color:#6ee7b7}
+@media(max-width:540px){.prerequisite-header{gap:10px}.prerequisite-row{gap:9px;padding:10px}.prerequisite-order{flex-basis:30px;width:30px;height:30px}.prerequisite-row-content{align-items:flex-start;flex-direction:column;gap:5px}.prerequisite-row-content strong{font-size:12px;white-space:normal}.prerequisite-remove{width:30px;height:30px}}
 .docs-header h2{font-size:22px;letter-spacing:-.03em;margin:0}
 .docs-sections{display:flex;flex-direction:column;gap:20px}
 .docs-article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
