@@ -983,6 +983,7 @@ function AssignmentsTab({ t, courseId, assignments, jobRoles, departments, onRef
 }) {
   const [showForm, setShowForm] = useState(false);
   const [roleId, setRoleId] = useState('');
+  const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const [isMandatory, setIsMandatory] = useState(true);
   const [priority, setPriority] = useState('medium');
   const [deadlineDays, setDeadlineDays] = useState('');
@@ -1029,13 +1030,10 @@ function AssignmentsTab({ t, courseId, assignments, jobRoles, departments, onRef
           {error && <div className="auth-error" style={{ marginBottom: 12 }}><AlertCircle size={16} />{error}</div>}
           <div className="modal-form-grid" style={{ marginTop: 10 }}>
             <div className="field-group field-group-full"><label>{t.jobRole}</label>
-              <select className={`auth-input${roleError ? ' invalid' : ''}`} value={roleId} onChange={(e) => { setRoleId(e.target.value); validation.touch('role'); }} onBlur={() => validation.touch('role')} aria-invalid={Boolean(roleError)} aria-describedby={roleError ? 'assignment-role-error' : undefined}>
-                <option value="">{t.selectRole}</option>
-                {availableRoles.map((r) => {
-                  const dept = departments.find((d) => d.id === r.department_id)?.name;
-                  return <option key={r.id} value={r.id}>{dept ? `${r.name} · ${dept}` : r.name}</option>;
-                })}
-              </select>
+              <button type="button" className={`selection-trigger${roleError ? ' invalid' : ''}`} onClick={() => { validation.touch('role'); setRolePickerOpen(true); }} aria-haspopup="dialog" aria-invalid={Boolean(roleError)} aria-describedby={roleError ? 'assignment-role-error' : undefined}>
+                <span>{roleId ? getRoleName(roleId) : t.selectRole}</span>
+                <Users size={16} />
+              </button>
               {roleError && <small className="auth-field-error" id="assignment-role-error">{roleError}</small>}
             </div>
             <div className="field-group"><label>{t.mandatory}</label>
@@ -1058,6 +1056,20 @@ function AssignmentsTab({ t, courseId, assignments, jobRoles, departments, onRef
           </div>
         </div>
       </div></div>, document.body)}
+
+      {rolePickerOpen && <SelectionModal
+        eyebrow={t.assignCourse}
+        title="Seleccionar cargo"
+        options={availableRoles.map((role) => ({
+          value: role.id,
+          label: role.name,
+          hint: departments.find((department) => department.id === role.department_id)?.name,
+        }))}
+        selectedValue={roleId}
+        searchPlaceholder="Buscar cargo"
+        onSelect={(value) => { setRoleId(value); validation.touch('role'); setError(null); setRolePickerOpen(false); }}
+        onClose={() => setRolePickerOpen(false)}
+      />}
 
       {deleteConfirm && createPortal(<div className="modal-backdrop" onClick={() => setDeleteConfirm(null)}><div className="exit-warning-modal" onClick={(e) => e.stopPropagation()}>
         <div className="exit-warning-icon"><Trash2 size={40} /></div>
@@ -1088,6 +1100,7 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
 }) {
   const [showForm, setShowForm] = useState(false);
   const [prereqId, setPrereqId] = useState('');
+  const [coursePickerOpen, setCoursePickerOpen] = useState(false);
   const [isMandatory, setIsMandatory] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1125,10 +1138,10 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
           {error && <div className="auth-error" style={{ marginBottom: 12 }}><AlertCircle size={16} />{error}</div>}
           <div className="modal-form-grid" style={{ marginTop: 10 }}>
             <div className="field-group field-group-full"><label>{t.selectPrerequisite}</label>
-              <select className={`auth-input${prerequisiteError ? ' invalid' : ''}`} value={prereqId} onChange={(e) => { setPrereqId(e.target.value); validation.touch('prerequisite'); }} onBlur={() => validation.touch('prerequisite')} aria-invalid={Boolean(prerequisiteError)} aria-describedby={prerequisiteError ? 'prerequisite-course-error' : undefined}>
-                <option value="">{t.selectCourse}</option>
-                {availableCourses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
+              <button type="button" className={`selection-trigger${prerequisiteError ? ' invalid' : ''}`} onClick={() => { validation.touch('prerequisite'); setCoursePickerOpen(true); }} aria-haspopup="dialog" aria-invalid={Boolean(prerequisiteError)} aria-describedby={prerequisiteError ? 'prerequisite-course-error' : undefined}>
+                <span>{getCourseTitle(prereqId) || t.selectCourse}</span>
+                <BookOpen size={16} />
+              </button>
               {prerequisiteError && <small className="auth-field-error" id="prerequisite-course-error">{prerequisiteError}</small>}
             </div>
             <div className="field-group field-group-full"><label>{t.mandatory}</label>
@@ -1144,6 +1157,16 @@ function PrerequisitesTab({ t, courseId, prerequisites, allCourses, onRefresh }:
           </div>
         </div>
       </div></div>, document.body)}
+
+      {coursePickerOpen && <SelectionModal
+        eyebrow={t.addPrerequisite}
+        title="Seleccionar curso"
+        options={availableCourses.map((course) => ({ value: course.id, label: course.title }))}
+        selectedValue={prereqId}
+        searchPlaceholder="Buscar curso"
+        onSelect={(value) => { setPrereqId(value); validation.touch('prerequisite'); setError(null); setCoursePickerOpen(false); }}
+        onClose={() => setCoursePickerOpen(false)}
+      />}
 
       {deleteConfirm && createPortal(<div className="modal-backdrop" onClick={() => setDeleteConfirm(null)}><div className="exit-warning-modal" onClick={(e) => e.stopPropagation()}>
         <div className="exit-warning-icon"><Trash2 size={40} /></div>
