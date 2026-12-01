@@ -848,6 +848,10 @@ html.dark .team-table .action-disable:hover,html.dark .team-table .action-delete
 .reports-table th{padding:11px 12px;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--line);background:var(--surface-2)}
 .reports-table td{padding:12px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
 .reports-table tbody tr:hover td{background:var(--surface-2)}
+.report-progress-cell{display:grid;min-width:88px;gap:6px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.report-progress-track{height:5px;overflow:hidden;border-radius:999px;background:var(--surface-3)}
+.report-progress-track>span{display:block;height:100%;border-radius:inherit;background:#2563eb;transition:width .25s ease}
+html.dark .report-progress-track>span{background:#60a5fa}
 @media(max-width:720px){.reports-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-export-actions{width:100%}.report-export-actions button{flex:1}}
 @media(max-width:540px){.module-type-options{grid-template-columns:repeat(2,minmax(0,1fr))}.module-type-option:last-child{grid-column:1 / -1}}
 .notification-type-current{display:flex;align-items:center;gap:8px}

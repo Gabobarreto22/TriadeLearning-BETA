@@ -117,6 +117,7 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
 
   let columns: string[] = [];
   let rows: string[][] = [];
+  let progressValues: Array<Array<number | null>> = [];
   let metrics: ReportMetric[] = [];
 
   if (reportType === 'compliance') {
@@ -152,6 +153,7 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
     const fullyCompliantEmployees = roleRows.reduce((total, row) => total + row.completedEmployees, 0);
     columns = [t.jobRoleCol, t.departmentCol, t.employeesInRole, t.employeesFullyCompliant, t.completedAssignments, t.assignmentCompletion];
     rows = roleRows.map((row) => [row.role, row.department, String(row.employees), `${row.completedEmployees}/${row.employees} (${row.employeeCompletion}%)`, `${row.completedRequirements}/${row.assignmentCount}`, `${row.assignmentCompletion}%`]);
+    progressValues = roleRows.map((row) => [null, null, null, row.employeeCompletion, row.assignmentCount ? Math.round((row.completedRequirements / row.assignmentCount) * 100) : 0, row.assignmentCompletion]);
     metrics = [
       { label: t.jobRole, value: roleRows.length, icon: Users, tone: 'g1' },
       { label: t.employeesInRole, value: enrolledEmployees, icon: Users, tone: 'g2' },
@@ -171,6 +173,7 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
       `${requirement.status === 'completed' ? 100 : Math.max(0, Math.min(100, Math.round(requirement.progress_percent ?? 0)))}%`, statusNames[requirement.status] ?? requirement.status,
       requirement.last_accessed_at ? new Date(requirement.last_accessed_at).toLocaleDateString() : '—',
     ]);
+    progressValues = visible.map(({ requirement }) => [null, null, null, null, requirement.status === 'completed' ? 100 : Math.max(0, Math.min(100, Math.round(requirement.progress_percent ?? 0))), null, null]);
     const activeRequirements = visible.filter((record) => !['exempted', 'cancelled'].includes(record.requirement.status));
     const averageProgress = activeRequirements.length ? Math.round(activeRequirements.reduce((total, record) => total + (record.requirement.status === 'completed' ? 100 : Math.max(0, Math.min(100, record.requirement.progress_percent ?? 0))), 0) / activeRequirements.length) : 0;
     const completed = visible.filter((record) => record.requirement.status === 'completed').length;
@@ -204,6 +207,7 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
     }).reduce((sum, attempt) => sum + attempt.score, 0) / total) : 0;
     columns = [t.courseName, t.totalExams, t.passed, t.failed, t.passRate, t.avgScore];
     rows = examRows.map((row) => [row.course, String(row.attempts), String(row.passed), String(row.failed), `${row.rate}%`, `${row.average}%`]);
+    progressValues = examRows.map((row) => [null, null, null, null, row.rate, row.average]);
     metrics = [
       { label: t.totalExams, value: total, icon: FileText, tone: 'g1' },
       { label: t.passed, value: passed, icon: Star, tone: 'g2' },
@@ -247,6 +251,7 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
     const positiveRecommendations = recommendations.filter((entry) => entry.would_recommend === true).length;
     columns = [t.courseName, t.totalFeedback, t.rating, t.recommend, t.difficulty];
     rows = feedbackRows.map((row) => [row.course, String(row.count), `${row.average}/5`, `${row.recommendations}/${row.recommendationAnswers} (${row.recommendationRate}%)`, `${row.difficult}/${row.difficultyAnswers} (${row.difficultyRate}%)`]);
+    progressValues = feedbackRows.map((row) => [null, null, Math.round((Number(row.average) / 5) * 100), row.recommendationRate, row.difficultyRate]);
     metrics = [
       { label: t.totalFeedback, value: total, icon: Star, tone: 'g1' },
       { label: t.avgScore, value: `${average}/5`, icon: BarChart3, tone: 'g2' },
@@ -362,7 +367,22 @@ export function ReportsModule({ t, data }: { t: AdminStrings; data: AdminData })
         <div className="section-title"><div><h2>{reportTitles[reportType]}</h2><p className="muted">{rows.length} {t.resultsCount}</p></div></div>
         {rows.length === 0 ? <div className="empty-state"><BarChart3 size={28} /><h3>{t.noData}</h3></div> : (
           <PaginatedList items={rows}>{(pageRows, firstItemIndex) => <div className="reports-table-scroll"><table className="reports-table"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>
-            {pageRows.map((row, index) => <tr key={`${reportType}-${firstItemIndex + index}`}>{row.map((cell, cellIndex) => <td key={`${firstItemIndex + index}-${cellIndex}`}>{cell}</td>)}</tr>)}
+            {pageRows.map((row, index) => {
+              const rowProgress = progressValues[firstItemIndex + index] ?? [];
+              return <tr key={`${reportType}-${firstItemIndex + index}`}>{row.map((cell, cellIndex) => {
+                const percentage = rowProgress[cellIndex];
+                return <td key={`${firstItemIndex + index}-${cellIndex}`}>
+                  {percentage === null || percentage === undefined ? cell : (
+                    <div className="report-progress-cell">
+                      <span>{cell}</span>
+                      <div className="report-progress-track" role="progressbar" aria-label={`${columns[cellIndex]}: ${percentage}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}>
+                        <span style={{ width: `${percentage}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </td>;
+              })}</tr>;
+            })}
           </tbody></table></div>}</PaginatedList>
         )}
       </section>
