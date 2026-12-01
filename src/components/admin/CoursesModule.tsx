@@ -189,8 +189,8 @@ export function CoursesModule({ t, courses, jobRoles, departments, profile, onRe
                 <div className={`course-icon ${c.accent}`}><Icon size={20} /></div>
                 <div className="course-row-info"><strong>{c.title}</strong><small>{c.category} · {c.modules.length} {t.modulesLabel} · {c.assignments.length} {t.assignedRole}s</small></div>
                 <div className="admin-course-actions">
-                  <button className="icon-button" onClick={() => setEditingCourse(c)}><Settings size={16} /></button>
-                  <button className="icon-button" onClick={() => setDeleteConfirm(c.id)}><Trash2 size={16} /></button>
+                  <button className="icon-button course-management-action action-edit" onClick={() => setEditingCourse(c)} title="Configurar curso" aria-label={`Configurar ${c.title}`}><Settings size={16} /></button>
+                  <button className="icon-button course-management-action action-delete" onClick={() => setDeleteConfirm(c.id)} title={t.delete} aria-label={`${t.delete}: ${c.title}`}><Trash2 size={16} /></button>
                 </div>
               </div>
             );
@@ -779,9 +779,9 @@ function ModulesTab({ t, course, onRefresh }: {
              </div>
            </div>
            <div className="module-list-actions">
-             <button className="icon-button" onClick={() => setPreviewModule(m)} title="Vista previa" aria-label={`Vista previa de ${m.title}`}><Eye size={16} /></button>
-             <button className="icon-button" onClick={() => openEdit(m)} title="Editar" aria-label={`Editar ${m.title}`}><Pencil size={16} /></button>
-             <button className="icon-button" onClick={() => setDeleteConfirm(m.id)} title="Eliminar" aria-label={`Eliminar ${m.title}`}><Trash2 size={16} /></button>
+             <button className="icon-button course-management-action action-preview" onClick={() => setPreviewModule(m)} title="Vista previa" aria-label={`Vista previa de ${m.title}`}><Eye size={16} /></button>
+             <button className="icon-button course-management-action action-edit" onClick={() => openEdit(m)} title="Editar" aria-label={`Editar ${m.title}`}><Pencil size={16} /></button>
+             <button className="icon-button course-management-action action-delete" onClick={() => setDeleteConfirm(m.id)} title="Eliminar" aria-label={`Eliminar ${m.title}`}><Trash2 size={16} /></button>
            </div>
          </div>
          );
@@ -935,8 +935,8 @@ function ExamsTab({ t, courseId, modules, questions, onRefresh }: {
                   <span>{q.options.length} {t.options.toLowerCase()} <i /> {q.difficulty === 'easy' ? t.easy : q.difficulty === 'hard' ? t.hard : t.medium} <i /> {q.points} {t.pointsLabel.toLowerCase()}</span>
                 </div>
                 <div className="exam-question-actions">
-                  <button className="icon-button" onClick={() => openEdit(q)} title="Editar" aria-label={`Editar pregunta: ${q.question}`}><Pencil size={16} /></button>
-                  <button className="icon-button" onClick={() => setDeleteConfirm(q.id)} title="Eliminar" aria-label={`Eliminar pregunta: ${q.question}`}><Trash2 size={16} /></button>
+                  <button className="icon-button course-management-action action-edit" onClick={() => openEdit(q)} title="Editar" aria-label={`Editar pregunta: ${q.question}`}><Pencil size={16} /></button>
+                  <button className="icon-button course-management-action action-delete" onClick={() => setDeleteConfirm(q.id)} title="Eliminar" aria-label={`Eliminar pregunta: ${q.question}`}><Trash2 size={16} /></button>
                 </div>
               </div>
             ))}</div>}</PaginatedList>}
