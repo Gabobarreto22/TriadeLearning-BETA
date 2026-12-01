@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, Award, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, Upload, Loader2, Pencil, Presentation, Clock, Eye } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Award, BookOpen, FileText, Image as ImageIcon, Plus, Settings, Trash2, Users, Video, X, Download, Check, Upload, Loader2, Pencil, Presentation, Clock, Eye, Clock3 } from 'lucide-react';
 import { supabase, type CourseWithRelations, type CourseAssignment, type CoursePrerequisite, type Profile, type JobRole, type Department, type Module, type ExamQuestion, type ModuleType } from '@/lib/supabase';
 import { deleteCourse, createModule, updateModule, deleteModule, createExamQuestion, updateExamQuestion, deleteExamQuestion, assignCourseToRole, removeAssignment, addPrerequisite, removePrerequisite } from '@/lib/data';
 import { getIcon, availableIcons, availableAccents } from '@/lib/icons';
@@ -1092,13 +1092,24 @@ function AssignmentsTab({ t, courseId, assignments, jobRoles, departments, onRef
       </div></div>, document.body)}
 
       {assignments.length === 0 ? <p className="muted" style={{ padding: '20px 0' }}>{t.noData}</p> :
-      <PaginatedList items={assignments}>{(pageAssignments) => <div className="admin-list-stack">{pageAssignments.map((a) => (
-         <div key={a.id} className="admin-course-row">
-           <div className="course-icon gray-3"><BookOpen size={18} /></div>
-           <div className="course-row-info"><strong>{getRoleName(a.job_role_id)}</strong><small>{a.is_mandatory ? t.mandatory : t.optional} · {a.priority ?? t.medium}</small></div>
-           <div className="admin-course-actions"><button className="icon-button" onClick={() => setDeleteConfirm(a.id)}><Trash2 size={16} /></button></div>
-         </div>
-      ))}</div>}</PaginatedList>}
+      <PaginatedList items={assignments}>{(pageAssignments) => <div className="assignment-list">{pageAssignments.map((a) => {
+         const priority = a.priority ?? 'medium';
+         const priorityLabel = priority === 'critical' ? t.critical : priority === 'high' ? t.high : priority === 'low' ? t.low : t.medium;
+         return (
+         <article key={a.id} className="course-assignment-row">
+           <div className="assignment-role-icon"><Users size={18} /></div>
+           <div className="assignment-row-content">
+             <strong>{getRoleName(a.job_role_id)}</strong>
+             <div className="assignment-row-meta">
+               <span className={`assignment-status ${a.is_mandatory ? 'mandatory' : 'optional'}`}>{a.is_mandatory ? <Check size={12} /> : null}{a.is_mandatory ? t.mandatory : t.optional}</span>
+               <span className={`assignment-priority ${priority}`}><i />{priorityLabel}</span>
+               {a.completion_deadline_days && <span className="assignment-deadline"><Clock3 size={12} />{a.completion_deadline_days} {t.deadlineDays.toLowerCase()}</span>}
+             </div>
+           </div>
+           <button className="icon-button assignment-remove" onClick={() => setDeleteConfirm(a.id)} title={t.delete} aria-label={`${t.delete}: ${getRoleName(a.job_role_id)}`}><Trash2 size={16} /></button>
+         </article>
+         );
+      })}</div>}</PaginatedList>}
     </div>
   );
 }

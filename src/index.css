@@ -572,6 +572,30 @@ select.auth-input{cursor:pointer;appearance:none;background-image:url("data:imag
 .module-list-actions .icon-button{width:34px;height:34px;border-radius:7px;color:var(--muted)}
 .module-list-actions .icon-button:hover{background:var(--surface-3);color:var(--ink)}
 @media(max-width:540px){.module-list-row{gap:8px;padding:10px}.module-list-type-icon{flex-basis:38px;width:38px;height:38px}.module-list-title strong{font-size:13px}.module-list-actions{gap:0}.module-list-actions .icon-button{width:30px;height:30px}}
+.assignment-list{display:flex;flex-direction:column;gap:8px}
+.course-assignment-row{display:flex;align-items:center;gap:13px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color .15s,background .15s}
+.course-assignment-row:hover{border-color:var(--line-2);background:var(--surface-2)}
+.assignment-role-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(37,99,235,.14);border-radius:9px;background:rgba(37,99,235,.08);color:#2563eb}
+.assignment-row-content{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+.assignment-row-content>strong{overflow:hidden;color:var(--ink);font:700 13px 'Manrope',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.assignment-row-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.assignment-status,.assignment-priority,.assignment-deadline{display:inline-flex;align-items:center;gap:4px;min-height:21px;padding:3px 7px;border-radius:5px;font:700 10px 'Manrope',sans-serif;line-height:1.2}
+.assignment-status.mandatory{background:rgba(5,150,105,.09);color:#047857}
+.assignment-status.optional{background:var(--surface-3);color:var(--muted)}
+.assignment-priority{background:var(--surface-3);color:var(--ink-2)}
+.assignment-priority i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.assignment-priority.low{background:rgba(37,99,235,.09);color:#1d4ed8}
+.assignment-priority.medium{background:rgba(217,119,6,.1);color:#b45309}
+.assignment-priority.high{background:rgba(220,38,38,.09);color:#b91c1c}
+.assignment-priority.critical{background:rgba(185,28,28,.13);color:#991b1b}
+.assignment-deadline{background:var(--surface-3);color:var(--muted)}
+.assignment-remove{flex:0 0 auto;width:34px;height:34px;border-radius:7px;color:var(--muted)}
+.assignment-remove:hover{background:rgba(220,38,38,.08);color:#dc2626}
+html.dark .assignment-status.mandatory{background:rgba(52,211,153,.12);color:#6ee7b7}
+html.dark .assignment-priority.low{background:rgba(96,165,250,.12);color:#93c5fd}
+html.dark .assignment-priority.medium{background:rgba(251,191,36,.12);color:#fcd34d}
+html.dark .assignment-priority.high,html.dark .assignment-priority.critical{background:rgba(248,113,113,.12);color:#fca5a5}
+@media(max-width:540px){.course-assignment-row{gap:9px;padding:10px}.assignment-role-icon{flex-basis:36px;width:36px;height:36px}.assignment-row-content>strong{font-size:12px}.assignment-row-meta{gap:5px}.assignment-status,.assignment-priority,.assignment-deadline{font-size:9px}.assignment-remove{width:30px;height:30px}}
 .module-preview-backdrop{padding:20px}
 .module-preview-modal{width:min(1080px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 28px 80px rgba(15,23,42,.32)}
 .module-preview-modal .player-page{min-height:0;background:var(--surface)}
