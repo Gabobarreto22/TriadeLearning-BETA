@@ -356,7 +356,8 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
   const [direccion, setDireccion] = useState(profile.direccion ?? '');
   const [jobHistory, setJobHistory] = useState<(UserJobRoleHistory & { job_role?: JobRole })[]>([]);
   const [courseReqs, setCourseReqs] = useState<(UserCourseRequirement & { course?: Course; job_role?: JobRole })[]>([]);
-  const [attempts, setAttempts] = useState<(ExamAttempt & { course?: Course })[]>([]);
+  type CourseRef = { id: string; title: string };
+  const [attempts, setAttempts] = useState<(ExamAttempt & { course?: CourseRef })[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -389,7 +390,7 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
     setMessage(null);
     const { error } = await updateProfile(profile.id, { full_name: fullName, cedula, telefono, direccion });
     if (error) {
-      setMessage({ type: 'error', emailPlaceholder: undefined } as never);
+      setMessage({ type: 'error', text: t.errorUpdating });
     } else {
       setMessage({ type: 'success', text: t.profileUpdated });
       toast(t.profileUpdated, 'success');
@@ -455,18 +456,17 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
         </div>
       </div>
       <small className="muted">La foto y la contraseña solo puede actualizarlas el administrador.</small>
- forms-placeholder</small>
     </section>
 
     <section className="section-card" style={{ marginTop: 20 }}>
-      <div className="section-title"><div><h2>{t.stats}</h2><p className="muted">Resumen de tu desempeño en la platform</p></div></div>
+      <div className="section-title"><div><h2>{t.stats}</h2><p className="muted">Resumen de tu desempeño en la plataforma</p></div></div>
       <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
         <div className="stat-card"><div className="stat-icon g1"><BookOpen size={18} /></div><div><strong>{completedReqs.length}</strong><span>{t.coursesCompleted}</span></div></div>
         <div className="stat-card"><div className="stat-icon g2"><TrendingUp size={18} /></div><div><strong>{inProgressReqs.length}</strong><span>{t.coursesInProgress}</span></div></div>
         <div className="stat-card"><div className="stat-icon g4"><Target size={18} /></div><div><strong>{passRate}%</strong><span>Tasa de aprobación</span></div></div>
         <div className="stat-card"><div className="stat-icon g3"><BarChart3 size={18} /></div><div><strong>{avgScore}%</strong><span>Puntaje promedio</span></div></div>
         <div className="stat-card"><div className="stat-icon g2"><Check size={18} /></div><div><strong>{passedAttempts.length}</strong><span>Exámenes aprobados</span></div></div>
-        <div className="stat-card"><div ended="1" className="stat-card-ended" /><div className="stat-icon g3"><AlertCircle size={18} /></div><div><strong>{failedAttempts.length}</strong><span>Exámenes reprobados</span></div></div>
+        <div className="stat-card"><div className="stat-icon g3"><AlertCircle size={18} /></div><div><strong>{failedAttempts.length}</strong><span>Exámenes reprobados</span></div></div>
         <div className="stat-card"><div className="stat-icon g1"><Clock3 size={18} /></div><div><strong>{avgTimeMinutes} min</strong><span>Tiempo promedio por examen</span></div></div>
         <div className="stat-card"><div className="stat-icon g4"><CalendarDays size={18} /></div><div><strong>{avgDaysToComplete} días</strong><span>Tiempo promedio por curso</span></div></div>
       </div>
@@ -482,7 +482,7 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
             <div key={row.id} className="course-attempt-row">
               <div className="course-attempt-label">
                 <strong>{row.title}</strong>
-                <small className="muted">{row.attempts} intento{row.attempts === 1 ? '' : 's'}</small</small>>
+                <small className="muted">{row.attempts} intento{row.attempts === 1 ? '' : 's'}</small>
               </div>
               <div className="course-attempt-bars">
                 <div className="course-attempt-track">
@@ -497,9 +497,8 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
             </div>
           ))}
           <div className="course-attempt-legend">
-            <span><i className="legend-dot passed" /> Examen aprobado verde</span>
+            <span><i className="legend-dot passed" /> Examen aprobado</span>
             <span><i className="legend-dot failed" /> Examen reprobado</span>
-          </verde-placeholder>
           </div>
         </div>
       )}
@@ -532,7 +531,7 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
     </section>
 
     <section className="section-card" style={{ marginTop: 20 }}>
-      <div className="section-title"><div><h2>{t.personalInfo}</h2><p class="muted">Solo puedes editar estos campos</p></div></div>
+      <div className="section-title"><div><h2>{t.personalInfo}</h2><p className="muted">Solo puedes editar estos campos</p></div></div>
       <div className="profile-form">
         <label className="form-label">{t.fullName}<input className="form-input" value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
         <label className="form-label">Cédula<input className="form-input" value={cedula} onChange={(e) => setCedula(e.target.value)} /></label>
