@@ -737,3 +737,14 @@ export async function fetchUserCourseRequirementsForUser(userId: string): Promis
   if (error || !data) return [];
   return data as (UserCourseRequirement & { course?: Course; job_role?: JobRole })[];
 }
+
+// ===================== EMPLOYEE: EXAM ATTEMPTS FOR USER =====================
+export async function fetchAllExamAttemptsForUser(userId: string): Promise<ExamAttempt[]> {
+  const { data, error } = await supabase
+    .from('exam_attempts')
+    .select('*, user_course_requirement:user_course_requirements!inner(user_id)')
+    .eq('user_course_requirement.user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error || !data) return [];
+  return data as ExamAttempt[];
+}
