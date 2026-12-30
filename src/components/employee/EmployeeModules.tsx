@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle, Award, Bell, BellOff, BookOpen, CalendarDays, Check, Clock3, Download,
-  FileText, History, Lock, Mail, Star, TrendingUp, Trophy, Zap, Target, BarChart3,
+  FileText, History, Lock, Mail, Star, TrendingUp, Trophy, Zap, Target, BarChart3, Briefcase,
 } from 'lucide-react';
 import { supabase, type Profile, type Notification, type Badge, type UserBadge, type Certificate, type RoleCertification, type UserCourseRequirement, type Course, type JobRole, type UserJobRoleHistory, type ExamAttempt } from '@/lib/supabase';
 import {
@@ -515,16 +515,29 @@ export function EmployeeProfile({ profile, t }: { profile: Profile; t: EmployeeS
             <div><strong>{jobHistory.filter((h) => h.is_current).length}</strong><span>Cargo actual</span></div>
             <div><strong>{profile.job_role ?? '—'}</strong><span>Cargo vigente</span></div>
           </div>
-          <PaginatedList items={jobHistory}>{(pageJobHistory) => <div className="timeline">
-            {pageJobHistory.map((h) => <div key={h.id} className={`timeline-item ${h.is_current ? 'done' : ''}`}>
-              <div className="timeline-content">
-                <strong>{h.job_role?.name ?? 'Cargo'}</strong>
-                <span>{t.startDate}: {new Date(h.start_date).toLocaleDateString()}</span>
-                {h.end_date && <span>{t.endDate}: {new Date(h.end_date).toLocaleDateString()}</span>}
-                {h.is_current && <small>{t.currentRole}</small>}
-                {h.reason && <small>{t.reason}: {h.reason}</small>}
-              </div>
-            </div>)}
+          <PaginatedList items={jobHistory}>{(pageJobHistory) => <div className="job-history-list">
+            {pageJobHistory.map((h) => {
+              const durationMonths = h.end_date
+                ? Math.max(1, Math.round((new Date(h.end_date).getTime() - new Date(h.start_date).getTime()) / (86400000 * 30.4)))
+                : Math.max(1, Math.round((Date.now() - new Date(h.start_date).getTime()) / (86400000 * 30.4)));
+              return (
+                <div key={h.id} className={`job-history-card ${h.is_current ? 'current' : ''}`}>
+                  <div className="job-history-icon">{h.is_current ? <Briefcase size={20} /> : <History size={20} />}</div>
+                  <div className="job-history-info">
+                    <strong>{h.job_role?.name ?? 'Cargo'}</strong>
+                    <small>
+                      {new Date(h.start_date).toLocaleDateString('es', { month: 'long', year: 'numeric' })}
+                      {' — '}
+                      {h.end_date ? new Date(h.end_date).toLocaleDateString('es', { month: 'long', year: 'numeric' }) : 'Actualidad'}
+                      {' · '}
+                      {durationMonths} {durationMonths === 1 ? 'mes' : 'meses'}
+                    </small>
+                    {h.reason && <span className="job-history-reason">{h.reason}</span>}
+                  </div>
+                  {h.is_current && <span className="status-badge active">{t.currentRole}</span>}
+                </div>
+              );
+            })}
           </div>}</PaginatedList>
         </>
       )}

@@ -1403,3 +1403,15 @@ html.dark .report-dropdown-menu{background:var(--surface-2);border-color:var(--l
 .job-history-summary strong{font:700 18px 'Manrope';color:var(--text)}
 .job-history-summary span{font:500 11px 'Manrope';color:var(--muted)}
 @media(max-width:640px){.course-attempt-row{grid-template-columns:1fr}.job-history-summary{grid-template-columns:1fr}}
+
+/* ===================== JOB HISTORY CARDS ===================== */
+.job-history-list{display:flex;flex-direction:column;gap:10px}
+.job-history-card{display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--card);transition:border-color .15s,background .15s}
+.job-history-card:hover{border-color:var(--accent)}
+.job-history-card.current{border-color:#10b981;background:rgba(16,185,129,.05)}
+.job-history-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface-2);color:var(--text);flex-shrink:0}
+.job-history-card.current .job-history-icon{background:#d1fae5;color:#065f46}
+.job-history-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.job-history-info strong{font:700 14px 'Manrope';color:var(--text)}
+.job-history-info small{font:500 12px 'Manrope';color:var(--muted)}
+.job-history-reason{font:500 12px 'Manrope';color:var(--muted);font-style:italic;margin-top:2px}
