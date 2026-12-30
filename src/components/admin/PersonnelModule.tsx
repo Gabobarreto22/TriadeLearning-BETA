@@ -1048,15 +1048,37 @@ function HistoryTab({ t, team, jobRoles, departments }: {
       {loading ? <p className="muted">{t.loading}</p> :
        !selectedUserId ? <div className="empty-state"><History size={30} /><h3>{t.noHistory}</h3></div> :
        history.length === 0 ? <div className="empty-state"><History size={30} /><h3>{t.noHistory}</h3></div> :
-      <PaginatedList items={history}>{(pageHistory) => <div className="docs-mock-timeline">{pageHistory.map((h) => (
-        <div key={h.id} className="docs-mock-timeline-item">
-          <div className={`docs-mock-timeline-dot ${h.is_current ? 'active' : ''}`} />
-          <div className="docs-mock-timeline-content">
-            <strong>{getRoleName(h.job_role_id)}</strong>
-            <small>{h.start_date} — {h.end_date ?? t.currentRole}{h.reason ? ` · ${h.reason}` : ''}</small>
-          </div>
+       <>
+        <div className="job-history-summary">
+          <div><strong>{history.length}</strong><span>Cargos registrados</span></div>
+          <div><strong>{history.filter((h) => h.is_current).length}</strong><span>Cargo actual</span></div>
+          <div><strong>{getRoleName(history.find((h) => h.is_current)?.job_role_id ?? null) || '—'}</strong><span>Cargo vigente</span></div>
         </div>
-      ))}</div>}</PaginatedList>}
+        <PaginatedList items={history}>{(pageHistory) => <div className="job-history-list">
+          {pageHistory.map((h) => {
+            const durationMonths = h.end_date
+              ? Math.max(1, Math.round((new Date(h.end_date).getTime() - new Date(h.start_date).getTime()) / (86400000 * 30.4)))
+              : Math.max(1, Math.round((Date.now() - new Date(h.start_date).getTime()) / (86400000 * 30.4)));
+            return (
+              <div key={h.id} className={`job-history-card ${h.is_current ? 'current' : ''}`}>
+                <div className="job-history-icon">{h.is_current ? <Briefcase size={20} /> : <History size={20} />}</div>
+                <div className="job-history-info">
+                  <strong>{getRoleName(h.job_role_id) || 'Cargo'}</strong>
+                  <small>
+                    {new Date(h.start_date).toLocaleDateString('es', { month: 'long', year: 'numeric' })}
+                    {' — '}
+                    {h.end_date ? new Date(h.end_date).toLocaleDateString('es', { month: 'long', year: 'numeric' }) : 'Actualidad'}
+                    {' · '}
+                    {durationMonths} {durationMonths === 1 ? 'mes' : 'meses'}
+                  </small>
+                  {h.reason && <span className="job-history-reason">{h.reason}</span>}
+                </div>
+                {h.is_current && <span className="status-badge active">{t.currentRole}</span>}
+              </div>
+            );
+          })}
+        </div>}</PaginatedList>
+       </>}
     </div>
   );
 }
