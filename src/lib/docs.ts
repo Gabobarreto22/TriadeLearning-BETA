@@ -124,7 +124,7 @@ export const docSections: DocSection[] = [
       },
       {
         heading: 'Pestaña Historial de cargos',
-        body: 'Muestra el historial de cambios de cargo de cada empleado: fecha de inicio, fecha de fin, cargo anterior y razón del cambio. Cada vez que cambias el cargo de un empleado desde la pestaña Empleados, se genera automáticamente un registro en el historial. Esto permite trazar la trayectoria de cada persona en la organización y mantener un registro auditable.',
+        body: 'Muestra el historial de cambios de cargo de cada empleado con tarjetas resumen: cargo y departamento, fecha de inicio y fin (o "Actualidad"), duración en meses y razón del cambio. Arriba se muestran tres cifras: cargos registrados, cargo actual y cargo vigente. Cada vez que cambias el cargo de un empleado desde la pestaña Empleados, se genera automáticamente un registro en el historial. Esto permite trazar la trayectoria de cada persona en la organización y mantener un registro auditable.',
         visual: 'history-timeline',
         example: 'Un empleado entró como "Aprendiz" el 01/03/2025, fue ascendido a "Operador Junior" el 15/06/2025, y luego a "Técnico de Mantenimiento" el 01/01/2026. El historial muestra las tres etapas con sus fechas y razones.',
       },
@@ -510,7 +510,7 @@ export const docSectionsEN: DocSection[] = [
       },
       {
         heading: 'Role history tab',
-        body: 'Shows the role change history for each employee: start date, end date, previous role and reason for the change. Every time you change an employee\'s role from the Employees tab, a history entry is automatically generated. This allows tracing each person\'s trajectory in the organization and maintaining an auditable record.',
+        body: 'Shows the role change history for each employee using summary cards: role and department, start and end dates (or "Current"), duration in months, and the reason for the change. Three figures are shown above: registered roles, current role, and active role. Every time you change an employee\'s role from the Employees tab, a history entry is automatically generated. This allows tracing each person\'s trajectory in the organization and maintaining an auditable record.',
         visual: 'history-timeline',
         example: 'An employee joined as "Apprentice" on 03/01/2025, was promoted to "Junior Operator" on 06/15/2025, and then to "Maintenance Technician" on 01/01/2026. The history shows all three stages with dates and reasons.',
       },

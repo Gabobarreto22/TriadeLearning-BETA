@@ -125,18 +125,36 @@ function VisualExample({ kind }: { kind: DocVisual }) {
       return (
         <div className="docs-visual">
           <div className="docs-visual-label">Historial de cambios de cargo</div>
-          <div className="docs-mock-timeline">
-            <div className="docs-mock-timeline-item">
-              <div className="docs-mock-timeline-dot active" />
-              <div className="docs-mock-timeline-content"><strong>Técnico de Mantenimiento</strong><small>01/01/2026 — Actual · Cargo actual</small></div>
+          <div className="job-history-summary">
+            <div><strong>3</strong><span>Cargos registrados</span></div>
+            <div><strong>1</strong><span>Cargo actual</span></div>
+            <div><strong>Técnico de Mantenimiento</strong><span>Cargo vigente</span></div>
+          </div>
+          <div className="job-history-list">
+            <div className="job-history-card current">
+              <div className="job-history-icon"><Briefcase size={20} /></div>
+              <div className="job-history-info">
+                <strong>Técnico de Mantenimiento</strong>
+                <small>enero 2026 — Actualidad · 6 meses</small>
+                <span className="job-history-reason">Ascenso</span>
+              </div>
+              <span className="status-badge active">Cargo actual</span>
             </div>
-            <div className="docs-mock-timeline-item">
-              <div className="docs-mock-timeline-dot" />
-              <div className="docs-mock-timeline-content"><strong>Operador Junior</strong><small>15/06/2025 — 31/12/2025 · Ascenso</small></div>
+            <div className="job-history-card">
+              <div className="job-history-icon"><History size={20} /></div>
+              <div className="job-history-info">
+                <strong>Operador Junior</strong>
+                <small>junio 2025 — diciembre 2025 · 6 meses</small>
+                <span className="job-history-reason">Ascenso</span>
+              </div>
             </div>
-            <div className="docs-mock-timeline-item">
-              <div className="docs-mock-timeline-dot" />
-              <div className="docs-mock-timeline-content"><strong>Aprendiz</strong><small>01/03/2025 — 14/06/2025 · Ingreso</small></div>
+            <div className="job-history-card">
+              <div className="job-history-icon"><History size={20} /></div>
+              <div className="job-history-info">
+                <strong>Aprendiz</strong>
+                <small>marzo 2025 — junio 2025 · 3 meses</small>
+                <span className="job-history-reason">Ingreso</span>
+              </div>
             </div>
           </div>
         </div>
