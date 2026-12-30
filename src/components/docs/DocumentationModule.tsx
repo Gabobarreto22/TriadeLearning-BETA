@@ -4,7 +4,7 @@ import {
   Star, Check, ShieldCheck, Mail, Lock, Building2, History, Plus, Trash2, Clock,
   PlayCircle, FileText as FileIcon, Image, Video, Presentation, ArrowRight, ArrowDown,
   TrendingUp, Download, AlertTriangle, Info, CheckCircle, XCircle, BellRing, Palette,
-  Eye, Filter, Zap, User, FileCheck, Calendar,
+  Eye, Filter, Zap, User, FileCheck, Calendar, Briefcase,
 } from 'lucide-react';
 import type { DocSection, DocVisual, DocsLabels } from '@/lib/docs';
 
